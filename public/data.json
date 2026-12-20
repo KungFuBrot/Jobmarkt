@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T15:39:57Z",
+  "generated_at": "2026-12-20T15:47:29Z",
   "data_as_of": "2026-11",
   "source": {
     "name": "Statistik der Bundesagentur für Arbeit",
@@ -13,6 +13,66 @@
       "kldb2010": "434",
       "data_as_of": "2026-11",
       "months": [
+        {
+          "month": "2023-11",
+          "unemployed": 10701,
+          "vacancies": 3526
+        },
+        {
+          "month": "2023-12",
+          "unemployed": 10962,
+          "vacancies": 3433
+        },
+        {
+          "month": "2024-01",
+          "unemployed": 11715,
+          "vacancies": 3292
+        },
+        {
+          "month": "2024-02",
+          "unemployed": 12252,
+          "vacancies": 3186
+        },
+        {
+          "month": "2024-03",
+          "unemployed": 12338,
+          "vacancies": 3140
+        },
+        {
+          "month": "2024-04",
+          "unemployed": 12534,
+          "vacancies": 2959
+        },
+        {
+          "month": "2024-05",
+          "unemployed": 12884,
+          "vacancies": 2891
+        },
+        {
+          "month": "2024-06",
+          "unemployed": 13428,
+          "vacancies": 2840
+        },
+        {
+          "month": "2024-07",
+          "unemployed": 14565,
+          "vacancies": 2774
+        },
+        {
+          "month": "2024-08",
+          "unemployed": 15147,
+          "vacancies": 2680
+        },
+        {
+          "month": "2024-09",
+          "unemployed": 15019,
+          "vacancies": 2563
+        },
+        {
+          "month": "2024-10",
+          "unemployed": 14931,
+          "vacancies": 2481
+        },
         {
           "month": "2024-11",
           "unemployed": 14798,
@@ -169,6 +229,66 @@
       "label": "Deutschland insgesamt",
       "data_as_of": "2026-11",
       "months": [
+        {
+          "month": "2023-11",
+          "unemployed": 2605730,
+          "vacancies": 732970
+        },
+        {
+          "month": "2023-12",
+          "unemployed": 2636730,
+          "vacancies": 712950
+        },
+        {
+          "month": "2024-01",
+          "unemployed": 2805380,
+          "vacancies": 698570
+        },
+        {
+          "month": "2024-02",
+          "unemployed": 2813810,
+          "vacancies": 706200
+        },
+        {
+          "month": "2024-03",
+          "unemployed": 2769280,
+          "vacancies": 706660
+        },
+        {
+          "month": "2024-04",
+          "unemployed": 2749580,
+          "vacancies": 701370
+        },
+        {
+          "month": "2024-05",
+          "unemployed": 2722550,
+          "vacancies": 701870
+        },
+        {
+          "month": "2024-06",
+          "unemployed": 2726570,
+          "vacancies": 700750
+        },
+        {
+          "month": "2024-07",
+          "unemployed": 2808720,
+          "vacancies": 703120
+        },
+        {
+          "month": "2024-08",
+          "unemployed": 2871910,
+          "vacancies": 698870
+        },
+        {
+          "month": "2024-09",
+          "unemployed": 2806360,
+          "vacancies": 696010
+        },
+        {
+          "month": "2024-10",
+          "unemployed": 2790530,
+          "vacancies": 688740
+        },
         {
           "month": "2024-11",
           "unemployed": 2774030,

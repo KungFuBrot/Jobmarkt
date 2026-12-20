@@ -2,6 +2,102 @@
   "schema_version": 1,
   "description": "Archiv der Monatswerte. software: KldB 434 aus der BA-Tabelle nach Berufen; total: Deutschland aus der BA-API. Wird von scripts/update.py gepflegt.",
   "software": {
+    "2023-11": {
+      "unemployed": 10701,
+      "unemployed_prev_year": 7889,
+      "vacancies": 3526,
+      "vacancies_prev_year": 4704,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202311/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202311-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:19Z"
+    },
+    "2023-12": {
+      "unemployed": 10962,
+      "unemployed_prev_year": 8033,
+      "vacancies": 3433,
+      "vacancies_prev_year": 4513,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202312/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202312-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:25Z"
+    },
+    "2024-01": {
+      "unemployed": 11715,
+      "unemployed_prev_year": 8613,
+      "vacancies": 3292,
+      "vacancies_prev_year": 4389,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202401/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202401-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:31Z"
+    },
+    "2024-02": {
+      "unemployed": 12252,
+      "unemployed_prev_year": 8748,
+      "vacancies": 3186,
+      "vacancies_prev_year": 4381,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202402/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202402-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:37Z"
+    },
+    "2024-03": {
+      "unemployed": 12338,
+      "unemployed_prev_year": 8774,
+      "vacancies": 3140,
+      "vacancies_prev_year": 4320,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202403/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202403-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:43Z"
+    },
+    "2024-04": {
+      "unemployed": 12534,
+      "unemployed_prev_year": 9012,
+      "vacancies": 2959,
+      "vacancies_prev_year": 4237,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202404/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202404-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:48Z"
+    },
+    "2024-05": {
+      "unemployed": 12884,
+      "unemployed_prev_year": 9074,
+      "vacancies": 2891,
+      "vacancies_prev_year": 4238,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202405/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202405-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:46:54Z"
+    },
+    "2024-06": {
+      "unemployed": 13428,
+      "unemployed_prev_year": 9457,
+      "vacancies": 2840,
+      "vacancies_prev_year": 4117,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202406/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202406-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:47:00Z"
+    },
+    "2024-07": {
+      "unemployed": 14565,
+      "unemployed_prev_year": 10441,
+      "vacancies": 2774,
+      "vacancies_prev_year": 4141,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202407/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202407-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:47:06Z"
+    },
+    "2024-08": {
+      "unemployed": 15147,
+      "unemployed_prev_year": 11047,
+      "vacancies": 2680,
+      "vacancies_prev_year": 4035,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202408/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202408-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:47:12Z"
+    },
+    "2024-09": {
+      "unemployed": 15019,
+      "unemployed_prev_year": 10751,
+      "vacancies": 2563,
+      "vacancies_prev_year": 3872,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202409/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202409-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:47:18Z"
+    },
+    "2024-10": {
+      "unemployed": 14931,
+      "unemployed_prev_year": 10701,
+      "vacancies": 2481,
+      "vacancies_prev_year": 3831,
+      "source_url": "https://statistik.arbeitsagentur.de/Statistikdaten/Detail/202410/iiia4/berufe-heft-kldb2010/berufe-heft-kldb2010-dwol-0-202410-xlsx.xlsx?__blob=publicationFile&v=1",
+      "fetched_at": "2026-12-20T15:47:24Z"
+    },
     "2024-11": {
       "unemployed": 14798,
       "unemployed_prev_year": 10701,
@@ -204,6 +300,54 @@
     }
   },
   "total": {
+    "2022-11": {
+      "unemployed": 2434020,
+      "vacancies": 823310
+    },
+    "2022-12": {
+      "unemployed": 2453880,
+      "vacancies": 781090
+    },
+    "2023-01": {
+      "unemployed": 2616020,
+      "vacancies": 764330
+    },
+    "2023-02": {
+      "unemployed": 2620170,
+      "vacancies": 778000
+    },
+    "2023-03": {
+      "unemployed": 2593770,
+      "vacancies": 777030
+    },
+    "2023-04": {
+      "unemployed": 2585680,
+      "vacancies": 772980
+    },
+    "2023-05": {
+      "unemployed": 2543740,
+      "vacancies": 766600
+    },
+    "2023-06": {
+      "unemployed": 2554980,
+      "vacancies": 769490
+    },
+    "2023-07": {
+      "unemployed": 2617190,
+      "vacancies": 772360
+    },
+    "2023-08": {
+      "unemployed": 2695830,
+      "vacancies": 771150
+    },
+    "2023-09": {
+      "unemployed": 2627100,
+      "vacancies": 760760
+    },
+    "2023-10": {
+      "unemployed": 2607120,
+      "vacancies": 748670
+    },
     "2023-11": {
       "unemployed": 2605730,
       "vacancies": 732970

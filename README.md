@@ -12,7 +12,7 @@
 - **Kacheln mit dem aktuellen Monat:** die Zahl, die Veränderung zum Vormonat und zum Vorjahresmonat (rot, wenn es für Arbeitsuchende schlechter wird, grün, wenn besser) und eine kleine Verlaufskurve.
 - **Arbeitslose je offener Stelle:** eine einfache Kennzahl, wie viele Arbeitslose rechnerisch auf eine gemeldete Stelle kommen.
 - **Zwei Verlaufsdiagramme** mit Arbeitslosen (linke Achse) und Stellen (rechte Achse). Darunter lassen sich alle Werte als Tabelle aufklappen.
-- **Wachsende Reihe:** Die Daten beginnen im November 2024 und werden mit jeder neuen Veröffentlichung der BA um einen Monat länger.
+- **Wachsende Reihe:** Die Daten beginnen im November 2023 und werden mit jeder neuen Veröffentlichung der BA um einen Monat länger.
 - **Datenstand:** Oben steht, welcher Berichtsmonat gezeigt wird und wann die Daten abgerufen wurden. Neue Zahlen holt eine GitHub Action automatisch, meist in den ersten Tagen des Folgemonats.
 - **Für Handy und Desktop:** dunkles Design, ohne Cookies, ohne Tracking-Skripte, ohne Anmeldung.
 
@@ -70,7 +70,7 @@ Gelesen wird Blatt `1.1` (Deutschland, alle Anforderungsniveaus), Zeile `434 | S
 | L | Gemeldete Arbeitsstellen, Bestand, Berichtsmonat |
 | M | Gemeldete Arbeitsstellen, Bestand, Vorjahresmonat |
 
-Arbeitslose werden hier nach ihrem **Zielberuf** gezählt. Jede Datei hat rund 5 MB; das Skript lädt nur Monate, die noch nicht in `data/history.json` stehen. Fehlt ein Monat seit dem Reihenstart (`SERIES_START` in `scripts/update.py`, derzeit `2024-11`), holt es ihn nach; bei einem leeren Archiv also alle Monate ab November 2024. Die Excel-Dateien sind bei der BA mindestens bis November 2023 zurück abrufbar.
+Arbeitslose werden hier nach ihrem **Zielberuf** gezählt. Jede Datei hat rund 5 MB; das Skript lädt nur Monate, die noch nicht in `data/history.json` stehen. Fehlt ein Monat seit dem Reihenstart (`SERIES_START` in `scripts/update.py`, derzeit `2023-11`), holt es ihn nach; bei einem leeren Archiv also alle Monate ab November 2023.
 
 ## Schema von `public/data.json`
 
@@ -91,8 +91,8 @@ Version 1. Bei inkompatiblen Änderungen wird `schema_version` erhöht; neue Fel
       "label": "Softwareentwicklung und Programmierung",
       "kldb2010": "434",
       "data_as_of": "2026-11",
-      "months": [                         // aufsteigend, ab 2024-11, wächst jeden Monat
-        { "month": "2024-11", "unemployed": 14798, "vacancies": 2385 }
+      "months": [                         // aufsteigend, ab 2023-11, wächst jeden Monat
+        { "month": "2023-11", "unemployed": 10701, "vacancies": 3526 }
       ],
       "latest": {
         "month": "2026-11",
@@ -118,9 +118,9 @@ Version 1. Bei inkompatiblen Änderungen wird `schema_version` erhöht; neue Fel
 
 Die beiden Reihen können kurz unterschiedliche `data_as_of` haben, wenn die BA die Gesamtwerte früher veröffentlicht als die Tabelle nach Berufen.
 
-`months` wird mit jedem Monat länger (im Dezember 2026 sind es 25 Einträge, jedes Jahr kommen 12 dazu). Wer nur den aktuellen Stand braucht, etwa ein Widget, liest `latest`.
+`months` wird mit jedem Monat länger (im Dezember 2026 sind es 37 Einträge, jedes Jahr kommen 12 dazu). Wer nur den aktuellen Stand braucht, etwa ein Widget, liest `latest`.
 
-`data/history.json` hat dieselben Monatsfelder, zusätzlich bei `software` die Vorjahreswerte aus der Excel-Zeile, die Download-URL und den Abrufzeitpunkt. Bei `total` reicht es zwölf Monate weiter zurück (ab November 2023), damit es auch für den ersten Monat einen Vorjahresvergleich gibt. Einträge werden nie gelöscht.
+`data/history.json` hat dieselben Monatsfelder, zusätzlich bei `software` die Vorjahreswerte aus der Excel-Zeile, die Download-URL und den Abrufzeitpunkt. Bei `total` reicht es zwölf Monate weiter zurück (ab November 2022), damit es auch für den ersten Monat einen Vorjahresvergleich gibt. Einträge werden nie gelöscht.
 
 ## Automatische Aktualisierung
 
