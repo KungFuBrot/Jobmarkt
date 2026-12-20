@@ -530,6 +530,14 @@ def update_history(history: dict, today: dt.date) -> list[str]:
         except NotPublished:
             log.append(f"434 {ym}: noch nicht veröffentlicht (404)")
             continue
+        except urllib.error.HTTPError as e:
+            # Der BA-Server drosselt auch nach mehreren Versuchen (429): nicht abbrechen,
+            # sondern beim nächsten Lauf weitermachen. Bleibt das dauerhaft so, schlägt
+            # unten die Prüfung auf zu alte Daten (MAX_LAG_MONTHS) an.
+            if e.code != 429 or not history["software"]:
+                raise
+            print(f"::warning::434 {ym}: BA-Server drosselt (HTTP 429), Monat wird beim nächsten Lauf geholt.")
+            break
         # Abgleich mit der API: gleiche Grundgesamtheit, API rundet auf 10
         if ym in alo and ym in stea:
             for k, api in [("unemployed", alo[ym]), ("vacancies", stea[ym])]:
