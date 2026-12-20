@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T15:47:29Z",
+  "generated_at": "2026-12-20T16:02:03Z",
   "data_as_of": "2026-11",
   "source": {
     "name": "Statistik der Bundesagentur für Arbeit",
@@ -202,6 +202,7 @@
       "latest": {
         "month": "2026-11",
         "unemployed": {
+          "month": "2026-11",
           "value": 20723,
           "change_prev_month": {
             "abs": -421,
@@ -213,6 +214,7 @@
           }
         },
         "vacancies": {
+          "month": "2026-11",
           "value": 1769,
           "change_prev_month": {
             "abs": -21,
@@ -418,6 +420,7 @@
       "latest": {
         "month": "2026-11",
         "unemployed": {
+          "month": "2026-11",
           "value": 2936030,
           "change_prev_month": {
             "abs": -18570,
@@ -429,6 +432,7 @@
           }
         },
         "vacancies": {
+          "month": "2026-11",
           "value": 646490,
           "change_prev_month": {
             "abs": -7500,
@@ -437,6 +441,557 @@
           "change_prev_year": {
             "abs": 22560,
             "pct": 3.6
+          }
+        }
+      }
+    }
+  },
+  "international": {
+    "us_total": {
+      "label": "USA insgesamt",
+      "source": {
+        "name": "U.S. Bureau of Labor Statistics",
+        "url": "https://www.bls.gov",
+        "series": {
+          "unemployed": "LNS13000000",
+          "vacancies": "JTS000000000000000JOL"
+        },
+        "note": "Arbeitslose aus der Haushaltsbefragung CPS, offene Stellen aus der Betriebsbefragung JOLTS (alle offenen Stellen, nicht nur gemeldete). Beide saisonbereinigt. JOLTS erscheint einen Monat später; vacancies_preliminary nennt vorläufige Monate. null = nicht erhoben (Oktober 2025: Shutdown der US-Regierung)."
+      },
+      "data_as_of": "2026-11",
+      "vacancies_preliminary": [
+        "2026-10"
+      ],
+      "months": [
+        {
+          "month": "2023-11",
+          "unemployed": 6226000,
+          "vacancies": 8602000
+        },
+        {
+          "month": "2023-12",
+          "unemployed": 6329000,
+          "vacancies": 8520000
+        },
+        {
+          "month": "2024-01",
+          "unemployed": 6175000,
+          "vacancies": 8378000
+        },
+        {
+          "month": "2024-02",
+          "unemployed": 6486000,
+          "vacancies": 8440000
+        },
+        {
+          "month": "2024-03",
+          "unemployed": 6521000,
+          "vacancies": 8206000
+        },
+        {
+          "month": "2024-04",
+          "unemployed": 6486000,
+          "vacancies": 7529000
+        },
+        {
+          "month": "2024-05",
+          "unemployed": 6627000,
+          "vacancies": 7782000
+        },
+        {
+          "month": "2024-06",
+          "unemployed": 6881000,
+          "vacancies": 7416000
+        },
+        {
+          "month": "2024-07",
+          "unemployed": 7098000,
+          "vacancies": 7426000
+        },
+        {
+          "month": "2024-08",
+          "unemployed": 7063000,
+          "vacancies": 7520000
+        },
+        {
+          "month": "2024-09",
+          "unemployed": 6849000,
+          "vacancies": 6943000
+        },
+        {
+          "month": "2024-10",
+          "unemployed": 6951000,
+          "vacancies": 7379000
+        },
+        {
+          "month": "2024-11",
+          "unemployed": 7089000,
+          "vacancies": 7566000
+        },
+        {
+          "month": "2024-12",
+          "unemployed": 6920000,
+          "vacancies": 7295000
+        },
+        {
+          "month": "2025-01",
+          "unemployed": 6865000,
+          "vacancies": 7431000
+        },
+        {
+          "month": "2025-02",
+          "unemployed": 7104000,
+          "vacancies": 7242000
+        },
+        {
+          "month": "2025-03",
+          "unemployed": 7132000,
+          "vacancies": 6952000
+        },
+        {
+          "month": "2025-04",
+          "unemployed": 7155000,
+          "vacancies": 7098000
+        },
+        {
+          "month": "2025-05",
+          "unemployed": 7248000,
+          "vacancies": 7310000
+        },
+        {
+          "month": "2025-06",
+          "unemployed": 7054000,
+          "vacancies": 7204000
+        },
+        {
+          "month": "2025-07",
+          "unemployed": 7272000,
+          "vacancies": 7089000
+        },
+        {
+          "month": "2025-08",
+          "unemployed": 7380000,
+          "vacancies": 6919000
+        },
+        {
+          "month": "2025-09",
+          "unemployed": 7605000,
+          "vacancies": 7169000
+        },
+        {
+          "month": "2025-10",
+          "unemployed": null,
+          "vacancies": 7170000
+        },
+        {
+          "month": "2025-11",
+          "unemployed": 7781000,
+          "vacancies": 6846000
+        },
+        {
+          "month": "2025-12",
+          "unemployed": 7503000,
+          "vacancies": 6550000
+        },
+        {
+          "month": "2026-01",
+          "unemployed": 7368000,
+          "vacancies": 7240000
+        },
+        {
+          "month": "2026-02",
+          "unemployed": 7571000,
+          "vacancies": 6922000
+        },
+        {
+          "month": "2026-03",
+          "unemployed": 7239000,
+          "vacancies": 6887000
+        },
+        {
+          "month": "2026-04",
+          "unemployed": 7373000,
+          "vacancies": 7585000
+        },
+        {
+          "month": "2026-05",
+          "unemployed": 7307000,
+          "vacancies": 7537000
+        },
+        {
+          "month": "2026-06",
+          "unemployed": 7094000,
+          "vacancies": 7182000
+        },
+        {
+          "month": "2026-07",
+          "unemployed": 6916000,
+          "vacancies": 7335000
+        },
+        {
+          "month": "2026-08",
+          "unemployed": 7031000,
+          "vacancies": 7190000
+        },
+        {
+          "month": "2026-09",
+          "unemployed": 7109000,
+          "vacancies": 7525000
+        },
+        {
+          "month": "2026-10",
+          "unemployed": 7068000,
+          "vacancies": 7739000
+        },
+        {
+          "month": "2026-11",
+          "unemployed": 6868000,
+          "vacancies": null
+        }
+      ],
+      "latest": {
+        "month": "2026-11",
+        "unemployed": {
+          "month": "2026-11",
+          "value": 6868000,
+          "change_prev_month": {
+            "abs": -200000,
+            "pct": -2.8
+          },
+          "change_prev_year": {
+            "abs": -913000,
+            "pct": -11.7
+          }
+        },
+        "vacancies": {
+          "month": "2026-10",
+          "value": 7739000,
+          "change_prev_month": {
+            "abs": 214000,
+            "pct": 2.8
+          },
+          "change_prev_year": {
+            "abs": 569000,
+            "pct": 7.9
+          }
+        }
+      }
+    },
+    "indeed": {
+      "label": "Indeed-Index der Stellenanzeigen",
+      "source": {
+        "name": "Indeed Hiring Lab",
+        "url": "https://github.com/hiring-lab/job_postings_tracker",
+        "license": "CC BY 4.0",
+        "note": "Saisonbereinigte Zahl der Stellenanzeigen auf Indeed, 1. Februar 2020 = 100. *_software = Indeed-Bereich 'Software Development', *_total = alle Anzeigen. Monatsmittel und Veränderungen sind eigene Berechnungen."
+      },
+      "base": "2020-02-01 = 100",
+      "data_as_of": "2026-11",
+      "months": [
+        {
+          "month": "2023-11",
+          "de_software": 105.8,
+          "de_total": 154.3,
+          "us_software": 73.0,
+          "us_total": 123.3
+        },
+        {
+          "month": "2023-12",
+          "de_software": 102.1,
+          "de_total": 153.1,
+          "us_software": 72.5,
+          "us_total": 121.3
+        },
+        {
+          "month": "2024-01",
+          "de_software": 101.0,
+          "de_total": 150.8,
+          "us_software": 71.8,
+          "us_total": 119.4
+        },
+        {
+          "month": "2024-02",
+          "de_software": 97.1,
+          "de_total": 148.4,
+          "us_software": 71.1,
+          "us_total": 118.2
+        },
+        {
+          "month": "2024-03",
+          "de_software": 93.2,
+          "de_total": 148.1,
+          "us_software": 70.8,
+          "us_total": 118.6
+        },
+        {
+          "month": "2024-04",
+          "de_software": 90.3,
+          "de_total": 148.5,
+          "us_software": 70.4,
+          "us_total": 118.5
+        },
+        {
+          "month": "2024-05",
+          "de_software": 87.4,
+          "de_total": 147.0,
+          "us_software": 69.1,
+          "us_total": 115.9
+        },
+        {
+          "month": "2024-06",
+          "de_software": 84.0,
+          "de_total": 143.1,
+          "us_software": 69.9,
+          "us_total": 114.2
+        },
+        {
+          "month": "2024-07",
+          "de_software": 80.4,
+          "de_total": 138.0,
+          "us_software": 70.1,
+          "us_total": 113.7
+        },
+        {
+          "month": "2024-08",
+          "de_software": 77.5,
+          "de_total": 135.3,
+          "us_software": 68.4,
+          "us_total": 113.4
+        },
+        {
+          "month": "2024-09",
+          "de_software": 72.6,
+          "de_total": 133.0,
+          "us_software": 69.4,
+          "us_total": 112.4
+        },
+        {
+          "month": "2024-10",
+          "de_software": 70.9,
+          "de_total": 130.9,
+          "us_software": 68.7,
+          "us_total": 110.1
+        },
+        {
+          "month": "2024-11",
+          "de_software": 69.4,
+          "de_total": 129.2,
+          "us_software": 67.3,
+          "us_total": 109.5
+        },
+        {
+          "month": "2024-12",
+          "de_software": 69.4,
+          "de_total": 129.4,
+          "us_software": 67.4,
+          "us_total": 110.3
+        },
+        {
+          "month": "2025-01",
+          "de_software": 69.4,
+          "de_total": 129.0,
+          "us_software": 67.5,
+          "us_total": 110.2
+        },
+        {
+          "month": "2025-02",
+          "de_software": 66.0,
+          "de_total": 126.1,
+          "us_software": 64.9,
+          "us_total": 109.3
+        },
+        {
+          "month": "2025-03",
+          "de_software": 65.3,
+          "de_total": 123.8,
+          "us_software": 62.3,
+          "us_total": 107.8
+        },
+        {
+          "month": "2025-04",
+          "de_software": 64.2,
+          "de_total": 123.3,
+          "us_software": 63.5,
+          "us_total": 106.8
+        },
+        {
+          "month": "2025-05",
+          "de_software": 63.0,
+          "de_total": 122.4,
+          "us_software": 62.7,
+          "us_total": 105.9
+        },
+        {
+          "month": "2025-06",
+          "de_software": 62.2,
+          "de_total": 120.5,
+          "us_software": 65.4,
+          "us_total": 105.3
+        },
+        {
+          "month": "2025-07",
+          "de_software": 59.3,
+          "de_total": 116.0,
+          "us_software": 65.4,
+          "us_total": 104.3
+        },
+        {
+          "month": "2025-08",
+          "de_software": 58.6,
+          "de_total": 114.6,
+          "us_software": 66.1,
+          "us_total": 104.8
+        },
+        {
+          "month": "2025-09",
+          "de_software": 57.3,
+          "de_total": 116.1,
+          "us_software": 64.7,
+          "us_total": 102.8
+        },
+        {
+          "month": "2025-10",
+          "de_software": 56.8,
+          "de_total": 116.0,
+          "us_software": 64.9,
+          "us_total": 101.0
+        },
+        {
+          "month": "2025-11",
+          "de_software": 56.9,
+          "de_total": 115.6,
+          "us_software": 66.2,
+          "us_total": 101.3
+        },
+        {
+          "month": "2025-12",
+          "de_software": 56.1,
+          "de_total": 114.6,
+          "us_software": 66.9,
+          "us_total": 102.9
+        },
+        {
+          "month": "2026-01",
+          "de_software": 57.6,
+          "de_total": 114.3,
+          "us_software": 68.2,
+          "us_total": 103.4
+        },
+        {
+          "month": "2026-02",
+          "de_software": 57.7,
+          "de_total": 113.5,
+          "us_software": 70.3,
+          "us_total": 104.6
+        },
+        {
+          "month": "2026-03",
+          "de_software": 56.6,
+          "de_total": 112.0,
+          "us_software": 71.7,
+          "us_total": 104.6
+        },
+        {
+          "month": "2026-04",
+          "de_software": 54.4,
+          "de_total": 110.4,
+          "us_software": 73.2,
+          "us_total": 104.8
+        },
+        {
+          "month": "2026-05",
+          "de_software": 53.7,
+          "de_total": 109.8,
+          "us_software": 74.5,
+          "us_total": 104.0
+        },
+        {
+          "month": "2026-06",
+          "de_software": 51.6,
+          "de_total": 108.2,
+          "us_software": 73.4,
+          "us_total": 102.7
+        },
+        {
+          "month": "2026-07",
+          "de_software": 50.9,
+          "de_total": 105.2,
+          "us_software": 75.3,
+          "us_total": 103.6
+        },
+        {
+          "month": "2026-08",
+          "de_software": 49.8,
+          "de_total": 105.1,
+          "us_software": 74.7,
+          "us_total": 103.8
+        },
+        {
+          "month": "2026-09",
+          "de_software": 48.6,
+          "de_total": 106.0,
+          "us_software": 77.5,
+          "us_total": 105.5
+        },
+        {
+          "month": "2026-10",
+          "de_software": 48.0,
+          "de_total": 105.0,
+          "us_software": 79.8,
+          "us_total": 106.2
+        },
+        {
+          "month": "2026-11",
+          "de_software": 47.8,
+          "de_total": 104.6,
+          "us_software": 82.0,
+          "us_total": 107.3
+        }
+      ],
+      "latest": {
+        "month": "2026-11",
+        "de_software": {
+          "value": 47.8,
+          "change_prev_month": {
+            "abs": -0.2,
+            "pct": -0.4
+          },
+          "change_prev_year": {
+            "abs": -9.1,
+            "pct": -16.0
+          }
+        },
+        "de_total": {
+          "value": 104.6,
+          "change_prev_month": {
+            "abs": -0.4,
+            "pct": -0.4
+          },
+          "change_prev_year": {
+            "abs": -11.0,
+            "pct": -9.5
+          }
+        },
+        "us_software": {
+          "value": 82.0,
+          "change_prev_month": {
+            "abs": 2.2,
+            "pct": 2.8
+          },
+          "change_prev_year": {
+            "abs": 15.8,
+            "pct": 23.9
+          }
+        },
+        "us_total": {
+          "value": 107.3,
+          "change_prev_month": {
+            "abs": 1.1,
+            "pct": 1.0
+          },
+          "change_prev_year": {
+            "abs": 6.0,
+            "pct": 5.9
           }
         }
       }

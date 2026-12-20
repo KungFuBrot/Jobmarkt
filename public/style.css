@@ -13,6 +13,8 @@
   --accent-2: #c58bff;
   --c-unemployed: #ff6f91;
   --c-vacancies: #2fd8b6;
+  --c-de: #ffc857;
+  --c-us: #6fa8ff;
   --bad: #ff7a8a;
   --good: #3ddc97;
   --grid: rgba(255, 255, 255, 0.06);
@@ -135,7 +137,7 @@ h1 {
   margin-bottom: 14px;
 }
 
-h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
+h2, h3 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 
 .tag {
   padding: 2px 9px;
@@ -179,6 +181,12 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .dot.unemployed { background: var(--c-unemployed); box-shadow: 0 0 12px var(--c-unemployed); }
 .dot.vacancies { background: var(--c-vacancies); box-shadow: 0 0 12px var(--c-vacancies); }
+.dot.de { background: var(--c-de); box-shadow: 0 0 12px var(--c-de); }
+.dot.us { background: var(--c-us); box-shadow: 0 0 12px var(--c-us); }
+
+.tile-month { margin-left: auto; color: var(--faint); font-size: 0.78rem; }
+.tile-sub { margin: -4px 0 12px; color: var(--muted); font-size: 0.82rem; }
+.tile-sub strong { color: var(--text); font-weight: 600; }
 
 .tile-value {
   margin: 6px 0 12px;
@@ -239,6 +247,12 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -0.01em; }
 .key::before { content: ""; width: 14px; height: 3px; border-radius: 2px; }
 .key.unemployed::before { background: var(--c-unemployed); }
 .key.vacancies::before { background: var(--c-vacancies); }
+.key.de::before { background: var(--c-de); }
+.key.us::before { background: var(--c-us); }
+.key.dashed::before { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.key.de.dashed::before { color: var(--c-de); }
+.key.us.dashed::before { color: var(--c-us); }
+.legend { flex-wrap: wrap; row-gap: 4px; }
 
 .chart-box { position: relative; height: 260px; }
 
@@ -251,6 +265,13 @@ th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: r
 th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
 th:first-child, td:first-child { text-align: left; }
 tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+/* ---------- Vergleich USA ---------- */
+.intl { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); }
+.intl-head .eyebrow { margin-bottom: 10px; }
+.section-title { font-size: clamp(1.5rem, 4.5vw, 2rem); font-weight: 750; letter-spacing: -0.025em; }
+.lead.small { font-size: 0.95rem; margin-top: 8px; max-width: 60ch; }
+.intl .group:first-of-type { margin-top: 28px; }
 
 /* ---------- Hinweise und Fuß ---------- */
 .notes { margin-top: 40px; font-size: 0.9rem; color: #c3c8d4; }

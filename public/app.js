@@ -19,6 +19,11 @@ const KINDS = {
   unemployed: { label: "Arbeitslose", risingIsBad: true, colorVar: "--c-unemployed" },
   vacancies: { label: "Offene Stellen (gemeldet)", risingIsBad: false, colorVar: "--c-vacancies" },
 };
+const KINDS_US = {
+  unemployed: KINDS.unemployed,
+  vacancies: { ...KINDS.vacancies, label: "Offene Stellen (JOLTS)" },
+};
+const fmtNum = (v) => (v === null || v === undefined ? "–" : nf.format(v));
 
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -69,37 +74,71 @@ function sparkline(values, color) {
   );
 }
 
-function renderTiles(key, series) {
+function tile({ label, dotClass, month, value, sub, change, risingIsBad, values, color }) {
+  return el("article", { class: "tile" },
+    el("div", { class: "tile-label" }, el("span", { class: `dot ${dotClass}`, "aria-hidden": "true" }), label,
+      ...(month ? [el("span", { class: "tile-month" }, monthLong(month))] : [])),
+    el("div", { class: "tile-value" }, value),
+    ...(sub ? [el("p", { class: "tile-sub" }, ...sub)] : []),
+    el("div", { class: "pills" },
+      pill("Vormonat*", change.change_prev_month, risingIsBad),
+      pill("Vorjahr*", change.change_prev_year, risingIsBad)),
+    sparkline(values.filter((v) => v !== null && v !== undefined), color),
+  );
+}
+
+// Kacheln für Arbeitslose und Stellen. showMonth: Monat je Kachel zeigen (USA: JOLTS hinkt einen Monat hinterher).
+function renderTiles(key, series, kinds = KINDS, { showMonth = false, ratioText = "je gemeldeter offener Stelle" } = {}) {
   const box = document.getElementById(`tiles-${key}`);
   box.replaceChildren();
-  for (const [kind, meta] of Object.entries(KINDS)) {
+  for (const [kind, meta] of Object.entries(kinds)) {
     const d = series.latest[kind];
-    box.append(el("article", { class: "tile" },
-      el("div", { class: "tile-label" }, el("span", { class: `dot ${kind}`, "aria-hidden": "true" }), meta.label),
-      el("div", { class: "tile-value" }, nf.format(d.value)),
-      el("div", { class: "pills" },
-        pill("Vormonat*", d.change_prev_month, meta.risingIsBad),
-        pill("Vorjahr*", d.change_prev_year, meta.risingIsBad)),
-      sparkline(series.months.map((m) => m[kind]), cssVar(meta.colorVar)),
-    ));
+    box.append(tile({
+      label: meta.label, dotClass: kind, month: showMonth ? d.month : null,
+      value: nf.format(d.value), change: d, risingIsBad: meta.risingIsBad,
+      values: series.months.map((m) => m[kind]), color: cssVar(meta.colorVar),
+    }));
   }
-  const u = series.latest.unemployed.value, v = series.latest.vacancies.value;
+  // jüngster Monat, für den beide Werte vorliegen
+  const both = [...series.months].reverse().find((m) => m.unemployed && m.vacancies);
   const ratio = document.getElementById(`ratio-${key}`);
   ratio.replaceChildren();
-  if (v) {
-    ratio.append(`${monthLong(series.data_as_of)}: `, el("strong", {}, `${rf.format(u / v)} Arbeitslose`), " je gemeldeter offener Stelle*");
+  if (both) {
+    ratio.append(`${monthLong(both.month)}: `, el("strong", {}, `${rf.format(both.unemployed / both.vacancies)} Arbeitslose`), ` ${ratioText}*`);
   }
+}
+
+function renderIndeedTiles(ind) {
+  const box = document.getElementById("tiles-indeed");
+  box.replaceChildren();
+  for (const [cc, name] of [["de", "Deutschland"], ["us", "USA"]]) {
+    const d = ind.latest[`${cc}_software`];
+    box.append(tile({
+      label: name, dotClass: cc, month: ind.latest.month,
+      value: rf.format(d.value),
+      sub: ["Alle Anzeigen: ", el("strong", {}, rf.format(ind.latest[`${cc}_total`].value))],
+      change: d, risingIsBad: false,
+      values: ind.months.map((m) => m[`${cc}_software`]), color: cssVar(`--c-${cc}`),
+    }));
+  }
+  const ratio = document.getElementById("ratio-indeed");
+  ratio.replaceChildren("Index der Stellenanzeigen auf Indeed, 1. Februar 2020 = 100, Monatsmittel*. ",
+    "Unter 100 heißt: weniger Anzeigen als vor der Pandemie.");
 }
 
 // ---------------------------------------------------------------- Tabellen
 
-function renderTable(key, series) {
-  const rows = [...series.months].reverse().map((m) =>
-    el("tr", {}, el("td", {}, monthLong(m.month)), el("td", {}, nf.format(m.unemployed)), el("td", {}, nf.format(m.vacancies))));
+function renderTable(key, months, columns) {
+  const rows = [...months].reverse().map((m) =>
+    el("tr", {}, el("td", {}, monthLong(m.month)), ...columns.map(([field, , fmt]) => el("td", {}, (fmt || fmtNum)(m[field])))));
   document.getElementById(`table-${key}`).replaceChildren(el("table", {},
-    el("thead", {}, el("tr", {}, el("th", {}, "Monat"), el("th", {}, "Arbeitslose"), el("th", {}, "Offene Stellen"))),
+    el("thead", {}, el("tr", {}, el("th", {}, "Monat"), ...columns.map(([, title]) => el("th", {}, title)))),
     el("tbody", {}, ...rows)));
 }
+const BA_COLUMNS = [["unemployed", "Arbeitslose"], ["vacancies", "Offene Stellen"]];
+const fmtIndex = (v) => (v === null || v === undefined ? "–" : rf.format(v));
+const INDEED_COLUMNS = [["de_software", "Software DE", fmtIndex], ["us_software", "Software USA", fmtIndex],
+  ["de_total", "alle DE", fmtIndex], ["us_total", "alle USA", fmtIndex]];
 
 // ---------------------------------------------------------------- Diagramme
 
@@ -114,6 +153,26 @@ function areaGradient(color) {
     g.addColorStop(0, `${color}24`);
     g.addColorStop(1, `${color}00`);
     return g;
+  };
+}
+
+function tooltipOptions(months, font, valueFormat) {
+  return {
+    backgroundColor: "rgba(16, 19, 27, 0.95)",
+    borderColor: "rgba(255, 255, 255, 0.12)",
+    borderWidth: 1,
+    titleColor: cssVar("--text"),
+    bodyColor: cssVar("--text"),
+    padding: 12,
+    cornerRadius: 10,
+    boxPadding: 4,
+    usePointStyle: true,
+    titleFont: { ...font, size: 12, weight: "600" },
+    bodyFont: { ...font, size: 12 },
+    callbacks: {
+      title: (items) => monthLong(months[items[0].dataIndex].month),
+      label: (item) => ` ${item.dataset.label}: ${valueFormat(item.parsed.y)}`,
+    },
   };
 }
 
@@ -166,23 +225,58 @@ function renderChart(key, series) {
       },
       plugins: {
         legend: { display: false }, // eigene Legende im HTML
-        tooltip: {
-          backgroundColor: "rgba(16, 19, 27, 0.95)",
-          borderColor: "rgba(255, 255, 255, 0.12)",
-          borderWidth: 1,
-          titleColor: cssVar("--text"),
-          bodyColor: cssVar("--text"),
-          padding: 12,
-          cornerRadius: 10,
-          boxPadding: 4,
-          usePointStyle: true,
-          titleFont: { ...font, size: 12, weight: "600" },
-          bodyFont: { ...font, size: 12 },
-          callbacks: {
-            title: (items) => monthLong(series.months[items[0].dataIndex].month),
-            label: (item) => ` ${item.dataset.label}: ${nf.format(item.parsed.y)}`,
-          },
+        tooltip: tooltipOptions(series.months, font, (v) => nf.format(v)),
+      },
+    },
+  });
+}
+
+function renderIndeedChart(ind) {
+  if (typeof Chart === "undefined") return;
+  const muted = cssVar("--muted"), grid = cssVar("--grid");
+  const font = { family: cssVar("--font"), size: 11 };
+  const line = (label, field, c, dashed) => ({
+    label,
+    data: ind.months.map((m) => m[field]),
+    borderColor: c,
+    backgroundColor: c,
+    borderWidth: dashed ? 1.5 : 2.5,
+    borderDash: dashed ? [5, 4] : [],
+    pointRadius: 0,
+    pointHoverRadius: 5,
+    pointBorderColor: cssVar("--bg"),
+    pointBorderWidth: 2,
+    cubicInterpolationMode: "monotone",
+  });
+  const cDE = cssVar("--c-de"), cUS = cssVar("--c-us");
+  charts.indeed?.destroy();
+  charts.indeed = new Chart(document.getElementById("chart-indeed"), {
+    type: "line",
+    data: {
+      labels: ind.months.map((m) => monthShort(m.month)),
+      datasets: [
+        line("Software DE", "de_software", cDE, false),
+        line("Software USA", "us_software", cUS, false),
+        line("alle DE", "de_total", cDE, true),
+        line("alle USA", "us_total", cUS, true),
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      layout: { padding: { top: 4 } },
+      scales: {
+        x: { ticks: { color: muted, font, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { display: false } },
+        y: {
+          title: { display: !isNarrow(), text: "Index (Feb. 2020 = 100)", color: muted, font },
+          ticks: { color: muted, font, padding: 6, maxTicksLimit: 6 },
+          grid: { color: grid, drawTicks: false },
+          border: { display: false },
         },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: tooltipOptions(ind.months, font, (v) => rf.format(v)),
       },
     },
   });
@@ -200,9 +294,36 @@ function renderAll(data) {
   document.getElementById("range").textContent = `seit ${monthLong(s.software.months[0].month)}`;
   for (const key of ["software", "total"]) {
     renderTiles(key, s[key]);
-    renderTable(key, s[key]);
+    renderTable(key, s[key].months, BA_COLUMNS);
     renderChart(key, s[key]);
   }
+
+  // Vergleich USA: fehlt ein Block (Quelle nicht erreichbar), bleibt der Teil leer
+  const intl = data.international || {};
+  if (intl.indeed || intl.us_total) document.getElementById("intl").hidden = false;
+  if (intl.indeed) {
+    renderIndeedTiles(intl.indeed);
+    renderTable("indeed", intl.indeed.months, INDEED_COLUMNS);
+    renderIndeedChart(intl.indeed);
+  } else {
+    document.getElementById("h-indeed").closest(".group").hidden = true;
+    document.getElementById("chart-indeed").closest(".card").hidden = true;
+  }
+  if (intl.us_total) {
+    renderTiles("us", intl.us_total, KINDS_US, { showMonth: true, ratioText: "je offener Stelle" });
+    renderTable("us", intl.us_total.months, BA_COLUMNS);
+    renderChart("us", intl.us_total);
+  } else {
+    document.getElementById("h-us").closest(".group").hidden = true;
+    document.getElementById("chart-us").closest(".card").hidden = true;
+  }
+}
+
+function rerenderCharts(data) {
+  for (const key of ["software", "total"]) renderChart(key, data.series[key]);
+  const intl = data.international || {};
+  if (intl.indeed) renderIndeedChart(intl.indeed);
+  if (intl.us_total) renderChart("us", intl.us_total);
 }
 
 async function main() {
@@ -217,7 +338,7 @@ async function main() {
     window.addEventListener("resize", () => {
       if (isNarrow() === narrow) return;
       narrow = isNarrow();
-      for (const key of ["software", "total"]) renderChart(key, data.series[key]);
+      rerenderCharts(data);
     });
   } catch (err) {
     const box = document.getElementById("error");

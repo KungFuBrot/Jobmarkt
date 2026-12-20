@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arbeitsmarkt Softwareentwicklung – Deutschland</title>
-  <meta name="description" content="Arbeitslose und gemeldete offene Stellen in der Softwareentwicklung (KldB 434) und insgesamt in Deutschland, monatlich seit November 2023. Daten: Statistik der Bundesagentur für Arbeit.">
+  <meta name="description" content="Arbeitslose und gemeldete offene Stellen in der Softwareentwicklung (KldB 434) und insgesamt in Deutschland, monatlich seit November 2023, mit Vergleich zu den USA. Daten: Statistik der Bundesagentur für Arbeit, U.S. Bureau of Labor Statistics, Indeed Hiring Lab.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c11">
   <link rel="stylesheet" href="style.css">
@@ -20,7 +20,7 @@
   <header class="hero">
     <p class="eyebrow">Arbeitsmarkt Deutschland</p>
     <h1><span class="gradient-text">Softwareentwicklung</span><br>im Arbeitsmarkt</h1>
-    <p class="lead">Arbeitslose und gemeldete offene Stellen, Monat für Monat <span id="range">seit November 2023</span>.</p>
+    <p class="lead">Arbeitslose und gemeldete offene Stellen, Monat für Monat <span id="range">seit November 2023</span>, mit Vergleich zu den USA.</p>
     <p class="stand"><span class="pulse" aria-hidden="true"></span><span id="stand">Daten werden geladen …</span></p>
   </header>
 
@@ -65,6 +65,52 @@
       </section>
     </div>
 
+    <section class="intl" id="intl" aria-labelledby="h-intl" hidden>
+      <div class="intl-head">
+        <p class="eyebrow">International</p>
+        <h2 class="section-title" id="h-intl">Vergleich mit den USA</h2>
+        <p class="lead small">Wie entwickeln sich Stellenanzeigen für Softwareentwicklung in Deutschland und den USA, und wie steht der US-Arbeitsmarkt insgesamt da?</p>
+      </div>
+
+      <section class="group" aria-labelledby="h-indeed">
+        <div class="group-head">
+          <h3 id="h-indeed">Stellenanzeigen Softwareentwicklung</h3>
+          <span class="tag">Indeed-Index</span>
+        </div>
+        <div class="tiles" id="tiles-indeed"></div>
+        <p class="ratio" id="ratio-indeed"></p>
+      </section>
+
+      <section class="group" aria-labelledby="h-us">
+        <div class="group-head">
+          <h3 id="h-us">USA insgesamt</h3>
+          <span class="tag">alle Berufe</span>
+        </div>
+        <div class="tiles" id="tiles-us"></div>
+        <p class="ratio" id="ratio-us"></p>
+      </section>
+
+      <div class="charts">
+        <section class="card chart-card" aria-labelledby="h-chart-indeed">
+          <div class="card-head">
+            <h3 id="h-chart-indeed">Stellenanzeigen im Vergleich</h3>
+            <div class="legend" aria-hidden="true"><span class="key de">Software DE</span><span class="key us">Software USA</span><span class="key de dashed">alle DE</span><span class="key us dashed">alle USA</span></div>
+          </div>
+          <div class="chart-box"><canvas id="chart-indeed" role="img" aria-label="Liniendiagramm: Indeed-Index der Stellenanzeigen für Softwareentwicklung und insgesamt, Deutschland und USA, Monatsmittel"></canvas></div>
+          <details><summary>Werte als Tabelle</summary><div id="table-indeed"></div></details>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="h-chart-us">
+          <div class="card-head">
+            <h3 id="h-chart-us">Verlauf USA insgesamt</h3>
+            <div class="legend" aria-hidden="true"><span class="key unemployed">Arbeitslose</span><span class="key vacancies">Offene Stellen</span></div>
+          </div>
+          <div class="chart-box"><canvas id="chart-us" role="img" aria-label="Liniendiagramm: Arbeitslose und offene Stellen in den USA insgesamt, monatlich"></canvas></div>
+          <details><summary>Werte als Tabelle</summary><div id="table-us"></div></details>
+        </section>
+      </div>
+    </section>
+
     <section class="card notes" aria-labelledby="h-notes">
       <h2 id="h-notes">Hinweise</h2>
       <ul>
@@ -74,6 +120,8 @@
         <li>In den Diagrammen haben Arbeitslose (links) und Stellen (rechts) je eine eigene Achse. Die Achsen beginnen nicht bei null, damit die Entwicklung sichtbar wird; kleine Schwankungen wirken dadurch größer.</li>
         <li>Veränderungen zum Vormonat und Vorjahr sowie die Zahl der Arbeitslosen je Stelle sind <strong>eigene Berechnungen</strong> auf Basis der BA-Daten und mit <span class="mark">*</span> gekennzeichnet.</li>
         <li>Die Reihe beginnt im November 2023 und wächst jeden Monat, sobald die BA neue Zahlen veröffentlicht (meist um den Monatswechsel).</li>
+        <li><strong>Indeed-Index:</strong> saisonbereinigte Zahl der Stellenanzeigen auf Indeed, 1. Februar 2020 = 100. Er zeigt die Entwicklung, nicht die Zahl der Stellen, und ist mit derselben Methode für Deutschland und die USA berechnet. Indeed ordnet Anzeigen nach dem Stellentitel eigenen Bereichen zu; „Software Development“ deckt sich nicht genau mit der Berufsgruppe 434. Monatsmittel und Veränderungen sind eigene Berechnungen <span class="mark">*</span>.</li>
+        <li><strong>USA insgesamt:</strong> Arbeitslose aus der Haushaltsbefragung CPS, offene Stellen aus der Betriebsbefragung JOLTS, beide <strong>saisonbereinigt</strong> (anders als die deutschen Zahlen), weil die US-Rohwerte so stark schwanken, dass der Trend sonst kaum zu sehen ist. JOLTS zählt alle offenen Stellen, nicht nur gemeldete, und ist daher <strong>nicht</strong> mit den gemeldeten Stellen der BA vergleichbar. JOLTS erscheint einen Monat später als die Arbeitslosenzahl; der jüngste Monat ist vorläufig. Die Arbeitslosenzahl für Oktober 2025 fehlt, weil sie wegen des Shutdowns der US-Regierung nicht erhoben wurde. Für Softwareentwickler allein gibt es in den USA keine monatlichen Arbeitslosenzahlen.</li>
       </ul>
     </section>
   </main>
@@ -82,6 +130,9 @@
     <p>Quelle: <a href="https://statistik.arbeitsagentur.de" rel="noopener">Statistik der Bundesagentur für Arbeit</a>.
       Gesamtwerte: Eckwerte-Zeitreihen (API); Softwareentwicklung: „Arbeitsmarkt nach Berufen (KldB 2010)“, Monatszahlen.
       <span class="mark">*</span> Eigene Berechnungen.</p>
+    <p>Vergleich USA: <a href="https://www.bls.gov" rel="noopener">U.S. Bureau of Labor Statistics</a> (CPS, JOLTS) ·
+      Stellenanzeigen: <a href="https://github.com/hiring-lab/job_postings_tracker" rel="noopener">Indeed Hiring Lab</a>,
+      Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener">CC BY 4.0</a>, Monatsmittel selbst berechnet.</p>
     <p><a href="data.json">Rohdaten (data.json)</a> · <a href="https://github.com/KungFuBrot/jobmarkt" rel="noopener">Quellcode auf GitHub</a></p>
   </footer>
 

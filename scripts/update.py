@@ -6,10 +6,16 @@ Quellen (Details und was bei geänderten URLs zu tun ist: README.md):
     EckwerteZeitreiheSTEAD (CSV, komplette Monatsreihe ab 2007).
   - Berufsgruppe 434 (KldB 2010): monatliche Excel-Tabelle
     "Arbeitsmarkt nach Berufen (KldB 2010)", Blatt 1.1 (Deutschland).
+  - Vergleich USA: BLS-API (Arbeitslose aus der CPS, offene Stellen aus JOLTS).
+  - Vergleich DE/USA: Indeed Hiring Lab, Index der Stellenanzeigen (CSV auf GitHub).
 
-Grundsatz: Passt etwas am Format nicht zu dem, was dieses Skript erwartet,
-bricht es mit einer klaren Fehlermeldung ab (Exit-Code 2) und schreibt nichts.
-Lieber keine neuen Zahlen als falsche.
+Grundsatz: Passt bei den BA-Daten etwas am Format nicht zu dem, was dieses
+Skript erwartet, bricht es mit einer klaren Fehlermeldung ab (Exit-Code 2) und
+schreibt nichts. Lieber keine neuen Zahlen als falsche.
+
+Die beiden Vergleichsquellen sind Beiwerk: Klappt dort etwas nicht, gibt das
+Skript eine Warnung aus, behält deren letzte gute Werte aus data.json und
+aktualisiert die BA-Daten trotzdem.
 
 Aufruf:  python scripts/update.py
 """
@@ -55,6 +61,18 @@ KLDB_NAME = "Softwareentwicklung und Programmierung"
 SERIES_START = "2023-11"   # erster Monat der Reihe; die Reihe wächst ab hier jeden Monat
 MAX_LAG_MONTHS = 2         # älter als das ist die neueste Berufe-Datei -> Fehler
 CROSSCHECK_TOLERANCE = 0.005  # Excel "Insgesamt" vs. API, relativ (API rundet auf 10)
+
+# USA: Bureau of Labor Statistics, öffentliche API v1 (ohne Schlüssel, 25 Abfragen am Tag)
+BLS_API_URL = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+# saisonbereinigt: die US-Rohwerte schwanken saisonal so stark, dass der Trend sonst kaum zu sehen ist
+BLS_SERIES_UNEMPLOYED = "LNS13000000"          # CPS: Arbeitslose, saisonbereinigt, in Tausend
+BLS_SERIES_OPENINGS = "JTS000000000000000JOL"  # JOLTS: offene Stellen gesamt, saisonbereinigt, in Tausend
+BLS_MAX_YEARS = 10                             # v1 liefert höchstens 10 Jahre je Abfrage
+
+# Indeed Hiring Lab: Index der Stellenanzeigen, 1. Februar 2020 = 100 (CC BY 4.0)
+INDEED_BASE = "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/"
+INDEED_SECTOR = "Software Development"
+INDEED_MIN_DAYS = 25  # so viele Tageswerte braucht ein Monat für ein Monatsmittel
 
 SCHEMA_VERSION = 1
 USER_AGENT = "jobmarkt-updater/1.0"
@@ -104,9 +122,14 @@ def parse_german_month(text: str) -> str:
     return f"{int(parts[1]):04d}-{MONTH_NAMES.index(parts[0]) + 1:02d}"
 
 
-def http_get(url: str, attempts: int = 4) -> tuple[bytes, str]:
-    """GET mit Wiederholung: der BA-Server bricht Verbindungen gelegentlich ab."""
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def http_get(url: str, attempts: int = 4, json_body: dict | None = None) -> tuple[bytes, str]:
+    """GET (oder POST mit JSON) mit Wiederholung: der BA-Server bricht Verbindungen gelegentlich ab."""
+    headers = {"User-Agent": USER_AGENT}
+    data = None
+    if json_body is not None:
+        data = json.dumps(json_body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers)
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
@@ -138,10 +161,11 @@ def pct(new: int, old: int | None) -> float | None:
     return round((new - old) / old * 100, 1)
 
 
-def change(new: int, old: int | None) -> dict | None:
-    if old is None:
+def change(new: int | float | None, old: int | float | None) -> dict | None:
+    if new is None or old is None:
         return None
-    return {"abs": new - old, "pct": pct(new, old)}
+    diff = new - old
+    return {"abs": round(diff, 1) if isinstance(diff, float) else diff, "pct": pct(new, old)}
 
 
 # ---------------------------------------------------------------- BA-API (Gesamtwerte)
@@ -284,6 +308,181 @@ def fetch_berufe_month(ym: str) -> dict:
     return result
 
 
+# ---------------------------------------------------------------- Vergleich USA (BLS)
+
+def fetch_bls(today: dt.date) -> dict[str, dict[str, int]]:
+    """{'unemployed': {JJJJ-MM: Wert}, 'vacancies': {...}, 'preliminary': [...]} in Personen bzw. Stellen."""
+    ids = {BLS_SERIES_UNEMPLOYED: "unemployed", BLS_SERIES_OPENINGS: "vacancies"}
+    out: dict = {"unemployed": {}, "vacancies": {}, "preliminary": []}
+    first_year = int(SERIES_START[:4]) - 1  # ein Jahr mehr für den Vorjahresvergleich
+    for start in range(first_year, today.year + 1, BLS_MAX_YEARS):
+        end = min(start + BLS_MAX_YEARS - 1, today.year)
+        raw, _ = http_get(BLS_API_URL, json_body={"seriesid": list(ids), "startyear": str(start), "endyear": str(end)})
+        try:
+            resp = json.loads(raw)
+        except ValueError:
+            raise FormatError("BLS: Antwort ist kein JSON.") from None
+        if resp.get("status") != "REQUEST_SUCCEEDED":
+            raise FormatError(f"BLS: Status {resp.get('status')!r} {resp.get('message')}")
+        got = {s.get("seriesID"): s.get("data") or [] for s in (resp.get("Results") or {}).get("series") or []}
+        for sid, key in ids.items():
+            if sid not in got:
+                raise FormatError(f"BLS: Reihe {sid} fehlt in der Antwort.")
+            for item in got[sid]:
+                period = str(item.get("period", ""))
+                if not (period.startswith("M") and period[1:].isdigit() and 1 <= int(period[1:]) <= 12):
+                    continue  # M13 = Jahresdurchschnitt
+                ym = f"{int(item['year']):04d}-{int(period[1:]):02d}"
+                try:
+                    value = round(float(item["value"]) * 1000)
+                except (KeyError, ValueError):
+                    continue  # "-" = nicht erhoben (z. B. Haushaltssperre); Monat bleibt leer
+                out[key][ym] = value
+                if key == "vacancies" and any((f or {}).get("code") == "P" for f in item.get("footnotes") or []):
+                    out["preliminary"].append(ym)
+
+    current = f"{today.year:04d}-{today.month:02d}"
+    for key, lo, hi in [("unemployed", 2_000_000, 30_000_000), ("vacancies", 2_000_000, 25_000_000)]:
+        if not out[key]:
+            raise FormatError(f"BLS: keine Werte für {key}.")
+        for ym, v in out[key].items():
+            if not lo <= v <= hi:
+                raise FormatError(f"BLS: {key} {ym} = {v} liegt außerhalb von {lo}–{hi}.")
+        if max(out[key]) < ym_add(current, -4):
+            raise FormatError(f"BLS: neuester Wert für {key} ist von {max(out[key])}. Reihe eingestellt?")
+    return out
+
+
+def build_us_series(bls: dict) -> dict:
+    newest = max(bls["unemployed"])
+    months = ym_range(SERIES_START, newest)
+    latest = {}
+    for k in ("unemployed", "vacancies"):
+        m = max(bls[k])
+        cur = bls[k][m]
+        latest[k] = {
+            "month": m,
+            "value": cur,
+            "change_prev_month": change(cur, bls[k].get(ym_add(m, -1))),
+            "change_prev_year": change(cur, bls[k].get(ym_add(m, -12))),
+        }
+    return {
+        "label": "USA insgesamt",
+        "source": {
+            "name": "U.S. Bureau of Labor Statistics",
+            "url": "https://www.bls.gov",
+            "series": {"unemployed": BLS_SERIES_UNEMPLOYED, "vacancies": BLS_SERIES_OPENINGS},
+            "note": "Arbeitslose aus der Haushaltsbefragung CPS, offene Stellen aus der Betriebsbefragung JOLTS "
+                    "(alle offenen Stellen, nicht nur gemeldete). Beide saisonbereinigt. "
+                    "JOLTS erscheint einen Monat später; vacancies_preliminary nennt vorläufige Monate. "
+                    "null = nicht erhoben (Oktober 2025: Shutdown der US-Regierung).",
+        },
+        "data_as_of": newest,
+        "vacancies_preliminary": sorted(m for m in bls["preliminary"] if m >= SERIES_START),
+        "months": [{"month": m, "unemployed": bls["unemployed"].get(m), "vacancies": bls["vacancies"].get(m)}
+                   for m in months],
+        "latest": {"month": newest, **latest},
+    }
+
+
+# ---------------------------------------------------------------- Vergleich DE/USA (Indeed)
+
+def fetch_indeed_daily(path: str, header: list[str], value_col: str, sector: str | None) -> dict[str, float]:
+    """Liest eine Indeed-CSV und gibt {JJJJ-MM-TT: Indexwert} für 'total postings' zurück."""
+    try:
+        raw, _ = http_get(INDEED_BASE + path)
+    except NotPublished:
+        raise FormatError(f"Indeed: Datei {path} nicht gefunden (404).") from None
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    if reader.fieldnames != header:
+        raise FormatError(f"Indeed {path}: Spalten {reader.fieldnames}, erwartet {header}.")
+    daily: dict[str, float] = {}
+    for row in reader:
+        if row["variable"] != "total postings" or (sector and row["display_name"] != sector):
+            continue
+        try:
+            dt.date.fromisoformat(row["date"])
+            daily[row["date"]] = float(row[value_col])
+        except ValueError:
+            raise FormatError(f"Indeed {path}: ungültige Zeile {row}.") from None
+    if not daily:
+        raise FormatError(f"Indeed {path}: keine Zeilen für {sector or 'gesamt'} / total postings.")
+    return daily
+
+
+def monthly_means(daily: dict[str, float]) -> dict[str, float]:
+    """Monatsmittel, nur für vollständige Monate (letzter Monatstag vorhanden)."""
+    by_month: dict[str, list[float]] = {}
+    for day, v in daily.items():
+        by_month.setdefault(day[:7], []).append(v)
+    out = {}
+    for ym, values in by_month.items():
+        y, m = map(int, ym.split("-"))
+        last_day = (dt.date(y + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1)).isoformat()
+        if last_day in daily and len(values) >= INDEED_MIN_DAYS:
+            out[ym] = round(sum(values) / len(values), 1)
+    return out
+
+
+def fetch_indeed() -> dict[str, dict[str, float]]:
+    sector_header = ["date", "jobcountry", "indeed_job_postings_index", "variable", "display_name"]
+    agg_header = ["date", "jobcountry", "indeed_job_postings_index_SA", "indeed_job_postings_index_NSA", "variable"]
+    out = {}
+    for cc in ("DE", "US"):
+        out[f"{cc.lower()}_software"] = monthly_means(fetch_indeed_daily(
+            f"{cc}/job_postings_by_sector_{cc}.csv", sector_header, "indeed_job_postings_index", INDEED_SECTOR))
+        out[f"{cc.lower()}_total"] = monthly_means(fetch_indeed_daily(
+            f"{cc}/aggregate_job_postings_{cc}.csv", agg_header, "indeed_job_postings_index_SA", None))
+    for key, series in out.items():
+        for ym, v in series.items():
+            if not 5 <= v <= 400:
+                raise FormatError(f"Indeed {key} {ym} = {v} liegt außerhalb von 5–400.")
+    return out
+
+
+def build_indeed(ind: dict[str, dict[str, float]]) -> dict:
+    newest = min(max(s) for s in ind.values())
+    months = ym_range(SERIES_START, newest)
+    for key, s in ind.items():
+        missing = [m for m in months if m not in s]
+        if missing:
+            raise FormatError(f"Indeed {key}: Monate fehlen: {missing[:5]}")
+    latest = {"month": newest}
+    for key, s in ind.items():
+        latest[key] = {
+            "value": s[newest],
+            "change_prev_month": change(s[newest], s.get(ym_add(newest, -1))),
+            "change_prev_year": change(s[newest], s.get(ym_add(newest, -12))),
+        }
+    return {
+        "label": "Indeed-Index der Stellenanzeigen",
+        "source": {
+            "name": "Indeed Hiring Lab",
+            "url": "https://github.com/hiring-lab/job_postings_tracker",
+            "license": "CC BY 4.0",
+            "note": "Saisonbereinigte Zahl der Stellenanzeigen auf Indeed, 1. Februar 2020 = 100. "
+                    f"*_software = Indeed-Bereich '{INDEED_SECTOR}', *_total = alle Anzeigen. "
+                    "Monatsmittel und Veränderungen sind eigene Berechnungen.",
+        },
+        "base": "2020-02-01 = 100",
+        "data_as_of": newest,
+        "months": [{"month": m, **{k: ind[k][m] for k in ind}} for m in months],
+        "latest": latest,
+    }
+
+
+def optional_block(name: str, build, old_output: dict | None) -> dict | None:
+    """Baut einen Vergleichsblock; bei Fehlern bleibt der alte aus data.json stehen."""
+    try:
+        return build()
+    except (FormatError, NotPublished, urllib.error.URLError, ConnectionError, TimeoutError, ValueError, KeyError) as e:
+        old = ((old_output or {}).get("international") or {}).get(name)
+        if isinstance(e, NotPublished):
+            e = f"nicht gefunden (404): {e}"
+        print(f"::warning::{name}: {e} ({'letzte Werte bleiben stehen' if old else 'Block fehlt'})")
+        return old
+
+
 # ---------------------------------------------------------------- Ablauf
 
 def load_history() -> dict:
@@ -369,6 +568,7 @@ def build_series(label: str, extra: dict, data: dict[str, dict], prev_year_from_
         if py is None and prev_year_from_row:
             py = cur.get(f"{k}_prev_year")
         latest[k] = {
+            "month": newest,
             "value": cur[k],
             "change_prev_month": change(cur[k], prev_month[k] if prev_month else None),
             "change_prev_year": change(cur[k], py),
@@ -383,7 +583,7 @@ def build_series(label: str, extra: dict, data: dict[str, dict], prev_year_from_
     }
 
 
-def build_output(history: dict) -> dict:
+def build_output(history: dict, international: dict) -> dict:
     software = build_series("Softwareentwicklung und Programmierung", {"kldb2010": KLDB_CODE},
                             history["software"], prev_year_from_row=True)
     total = build_series("Deutschland insgesamt", {}, history["total"], prev_year_from_row=False)
@@ -398,6 +598,7 @@ def build_output(history: dict) -> dict:
                     "Veränderungen (change_*) sind eigene Berechnungen.",
         },
         "series": {"software": software, "total": total},
+        "international": international,
     }
 
 
@@ -421,8 +622,17 @@ def main() -> int:
         sys.stderr.reconfigure(encoding="utf-8")
     try:
         history = load_history()
-        log = update_history(history, dt.date.today())
-        output = build_output(history)
+        today = dt.date.today()
+        log = update_history(history, today)
+        old_output = json.loads(OUTPUT_PATH.read_text(encoding="utf-8")) if OUTPUT_PATH.exists() else None
+        international = {}
+        for name, build in [("us_total", lambda: build_us_series(fetch_bls(today))),
+                            ("indeed", lambda: build_indeed(fetch_indeed()))]:
+            block = optional_block(name, build, old_output)
+            if block:
+                international[name] = block
+                log.append(f"{name}: Stand {block['data_as_of']}")
+        output = build_output(history, international)
     except FormatError as e:
         print(f"FEHLER (Format): {e}", file=sys.stderr)
         print("Es wurde nichts geschrieben. Siehe README, Abschnitt 'Wenn die BA etwas ändert'.", file=sys.stderr)
