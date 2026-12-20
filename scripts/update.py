@@ -52,7 +52,7 @@ BERUFE_SHEET = "1.1"  # Deutschland, alle Anforderungsniveaus
 KLDB_CODE = "434"
 KLDB_NAME = "Softwareentwicklung und Programmierung"
 
-MONTHS_SHOWN = 13          # 12 Monate plus Vorjahresmonat des aktuellen Monats
+SERIES_START = "2025-11"   # erster Monat der Reihe; die Reihe wächst ab hier jeden Monat
 MAX_LAG_MONTHS = 2         # älter als das ist die neueste Berufe-Datei -> Fehler
 CROSSCHECK_TOLERANCE = 0.005  # Excel "Insgesamt" vs. API, relativ (API rundet auf 10)
 
@@ -85,6 +85,15 @@ def ym_add(ym: str, months: int) -> str:
 def ym_range_back(newest: str, count: int) -> list[str]:
     """Die letzten `count` Monate bis einschließlich `newest`, aufsteigend."""
     return [ym_add(newest, -i) for i in range(count - 1, -1, -1)]
+
+
+def ym_range(first: str, last: str) -> list[str]:
+    """Alle Monate von `first` bis einschließlich `last`, aufsteigend."""
+    out = []
+    while first <= last:
+        out.append(first)
+        first = ym_add(first, 1)
+    return out
 
 
 def parse_german_month(text: str) -> str:
@@ -301,8 +310,8 @@ def update_history(history: dict, today: dt.date) -> list[str]:
     check_total_plausible("Arbeitslose gesamt", alo, 1_000_000, 10_000_000)
     check_total_plausible("Stellen gesamt", stea, 100_000, 3_000_000)
     api_newest = min(max(alo), max(stea))
-    keep = ym_range_back(api_newest, MONTHS_SHOWN + 12)  # 25 Monate, reicht für Vorjahresvergleiche
-    for m in keep:
+    # ab 12 Monate vor dem Reihenstart, damit jeder Monat einen Vorjahreswert hat
+    for m in ym_range(ym_add(SERIES_START, -12), api_newest):
         if m not in alo or m not in stea:
             raise FormatError(f"API: Monat {m} fehlt in einer der Reihen.")
         entry = {"unemployed": alo[m], "vacancies": stea[m]}
@@ -313,8 +322,7 @@ def update_history(history: dict, today: dt.date) -> list[str]:
 
     # 2) Berufsgruppe 434 aus den Excel-Dateien (nur fehlende Monate laden)
     current = f"{today.year:04d}-{today.month:02d}"
-    candidates = ym_range_back(current, MONTHS_SHOWN + 1)
-    for ym in candidates:
+    for ym in ym_range(SERIES_START, current):
         if ym in history["software"]:
             continue
         time.sleep(DOWNLOAD_PAUSE)  # schont den BA-Server (sonst HTTP 429)
@@ -350,7 +358,7 @@ def update_history(history: dict, today: dt.date) -> list[str]:
 
 def build_series(label: str, extra: dict, data: dict[str, dict], prev_year_from_row: bool) -> dict:
     newest = max(data)
-    months = [m for m in ym_range_back(newest, MONTHS_SHOWN) if m in data]
+    months = [m for m in sorted(data) if m >= SERIES_START]
     cur = data[newest]
     prev_month = data.get(ym_add(newest, -1))
     prev_year = data.get(ym_add(newest, -12))

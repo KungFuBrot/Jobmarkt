@@ -1,12 +1,22 @@
 # Jobmarkt: Softwareentwicklung in Deutschland
 
-Statische Website, die die letzten 12 Monate des deutschen Arbeitsmarkts zeigt:
+**Wie steht es um den Arbeitsmarkt für Softwareentwickler?** Diese Seite zeigt Monat für Monat, wie viele Menschen in Deutschland arbeitslos sind, die als Softwareentwickler oder Programmierer arbeiten wollen, und wie viele offene Stellen dafür bei der Bundesagentur für Arbeit gemeldet sind. Zum Vergleich steht daneben der Arbeitsmarkt in Deutschland insgesamt.
 
-- **Softwareentwicklung und Programmierung** (KldB 2010, Berufsgruppe 434): Arbeitslose und gemeldete offene Stellen
-- **Deutschland insgesamt**: Arbeitslose und gemeldete offene Stellen
+### ➜ [kungfubrot.github.io/jobmarkt](https://kungfubrot.github.io/jobmarkt/)
 
-Seite: https://kungfubrot.github.io/jobmarkt/
-Rohdaten (z. B. für ein Android-Widget): https://kungfubrot.github.io/jobmarkt/data.json
+[![Screenshot der Seite: Kacheln mit aktuellen Zahlen und zwei Verlaufsdiagrammen](docs/screenshot.png)](https://kungfubrot.github.io/jobmarkt/)
+
+## Was die Seite zeigt
+
+- **Zwei Bereiche:** Softwareentwicklung und Programmierung (KldB 2010, Berufsgruppe 434) und Deutschland insgesamt, jeweils mit Arbeitslosen und gemeldeten offenen Stellen.
+- **Kacheln mit dem aktuellen Monat:** die Zahl, die Veränderung zum Vormonat und zum Vorjahresmonat (rot, wenn es für Arbeitsuchende schlechter wird, grün, wenn besser) und eine kleine Verlaufskurve.
+- **Arbeitslose je offener Stelle:** eine einfache Kennzahl, wie viele Arbeitslose rechnerisch auf eine gemeldete Stelle kommen.
+- **Zwei Verlaufsdiagramme** mit Arbeitslosen (linke Achse) und Stellen (rechte Achse). Darunter lassen sich alle Werte als Tabelle aufklappen.
+- **Wachsende Reihe:** Die Daten beginnen im November 2025 und werden mit jeder neuen Veröffentlichung der BA um einen Monat länger.
+- **Datenstand:** Oben steht, welcher Berichtsmonat gezeigt wird und wann die Daten abgerufen wurden. Neue Zahlen holt eine GitHub Action automatisch, meist in den ersten Tagen des Folgemonats.
+- **Für Handy und Desktop:** dunkles Design, ohne Cookies, ohne Tracking-Skripte, ohne Anmeldung.
+
+Die Rohdaten gibt es als JSON, z. B. für ein Android-Widget: https://kungfubrot.github.io/jobmarkt/data.json (Aufbau siehe [Schema](#schema-von-publicdatajson)).
 
 Daten: [Statistik der Bundesagentur für Arbeit](https://statistik.arbeitsagentur.de). Veränderungen zum Vormonat und Vorjahr sowie die Zahl der Arbeitslosen je Stelle sind eigene Berechnungen.
 
@@ -17,6 +27,7 @@ Daten: [Statistik der Bundesagentur für Arbeit](https://statistik.arbeitsagentu
 | `scripts/update.py` | Holt die Daten, prüft das Format, schreibt `data/history.json` und `public/data.json` |
 | `data/history.json` | Archiv aller bisher geholten Monatswerte (wächst monatlich) |
 | `public/` | Die Website: `index.html`, `style.css`, `app.js`, `data.json`. Kein Build-Schritt, Chart.js kommt von cdn.jsdelivr.net |
+| `docs/screenshot.png` | Bild für dieses README (wird nicht automatisch aktualisiert) |
 | `.github/workflows/update.yml` | Aktualisiert die Daten automatisch und deployt die Seite auf GitHub Pages |
 
 Lokal ausprobieren:
@@ -59,7 +70,7 @@ Gelesen wird Blatt `1.1` (Deutschland, alle Anforderungsniveaus), Zeile `434 | S
 | L | Gemeldete Arbeitsstellen, Bestand, Berichtsmonat |
 | M | Gemeldete Arbeitsstellen, Bestand, Vorjahresmonat |
 
-Arbeitslose werden hier nach ihrem **Zielberuf** gezählt. Jede Datei hat rund 5 MB; das Skript lädt nur Monate, die noch nicht in `data/history.json` stehen. Beim ersten Lauf holt es die letzten 13 Monate nach.
+Arbeitslose werden hier nach ihrem **Zielberuf** gezählt. Jede Datei hat rund 5 MB; das Skript lädt nur Monate, die noch nicht in `data/history.json` stehen. Fehlt ein Monat seit dem Reihenstart (`SERIES_START` in `scripts/update.py`, derzeit `2025-11`), holt es ihn nach; bei einem leeren Archiv also alle Monate ab November 2025.
 
 ## Schema von `public/data.json`
 
@@ -80,7 +91,7 @@ Version 1. Bei inkompatiblen Änderungen wird `schema_version` erhöht; neue Fel
       "label": "Softwareentwicklung und Programmierung",
       "kldb2010": "434",
       "data_as_of": "2026-11",
-      "months": [                         // aufsteigend, bis zu 13 Monate
+      "months": [                         // aufsteigend, ab 2025-11, wächst jeden Monat
         { "month": "2025-11", "unemployed": 18842, "vacancies": 1856 }
       ],
       "latest": {
@@ -107,7 +118,9 @@ Version 1. Bei inkompatiblen Änderungen wird `schema_version` erhöht; neue Fel
 
 Die beiden Reihen können kurz unterschiedliche `data_as_of` haben, wenn die BA die Gesamtwerte früher veröffentlicht als die Tabelle nach Berufen.
 
-`data/history.json` hat dieselben Monatsfelder, zusätzlich bei `software` die Vorjahreswerte aus der Excel-Zeile, die Download-URL und den Abrufzeitpunkt.
+`months` wird mit jedem Monat länger (nach einem Jahr 25 Einträge, nach zwei Jahren 37). Wer nur den aktuellen Stand braucht, etwa ein Widget, liest `latest`.
+
+`data/history.json` hat dieselben Monatsfelder, zusätzlich bei `software` die Vorjahreswerte aus der Excel-Zeile, die Download-URL und den Abrufzeitpunkt. Bei `total` reicht es zwölf Monate weiter zurück (ab November 2024), damit es auch für den ersten Monat einen Vorjahresvergleich gibt. Einträge werden nie gelöscht.
 
 ## Automatische Aktualisierung
 

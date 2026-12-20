@@ -16,9 +16,11 @@ const monthLong = (ym) => { const [y, m] = ym.split("-"); return `${MONTHS[m - 1
 const monthShort = (ym) => { const [y, m] = ym.split("-"); return `${MONTHS_SHORT[m - 1]} ${y.slice(2)}`; };
 
 const KINDS = {
-  unemployed: { label: "Arbeitslose", risingIsBad: true },
-  vacancies: { label: "Offene Stellen (gemeldet)", risingIsBad: false },
+  unemployed: { label: "Arbeitslose", risingIsBad: true, colorVar: "--c-unemployed" },
+  vacancies: { label: "Offene Stellen (gemeldet)", risingIsBad: false, colorVar: "--c-vacancies" },
 };
+
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const el = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -27,11 +29,44 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 
-function changeCell(change, risingIsBad) {
-  if (!change) return el("dd", {}, "–");
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs = {}, ...children) => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  for (const c of children) node.append(c);
+  return node;
+};
+
+// ---------------------------------------------------------------- Kacheln
+
+function pill(when, change, risingIsBad) {
+  if (!change) return el("span", { class: "pill" }, el("span", { class: "when" }, when), el("span", { class: "delta" }, "–"));
   const cls = change.abs === 0 ? "" : (change.abs > 0) === risingIsBad ? "bad" : "good";
-  const pctText = change.pct === null ? "" : ` (${pf.format(change.pct)} %)`;
-  return el("dd", { class: cls }, `${sf.format(change.abs)}${pctText}`);
+  const arrow = change.abs > 0 ? "▲" : change.abs < 0 ? "▼" : "■";
+  const pctText = change.pct === null ? "" : ` · ${pf.format(change.pct)} %`;
+  return el("span", { class: `pill ${cls}` },
+    el("span", { class: "when" }, when),
+    el("span", { class: "delta" }, el("span", { "aria-hidden": "true" }, `${arrow} `), `${sf.format(change.abs)}${pctText}`));
+}
+
+let sparkId = 0;
+function sparkline(values, color) {
+  const W = 100, H = 40, PAD = 4;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => [
+    values.length > 1 ? (i / (values.length - 1)) * W : W / 2,
+    PAD + (1 - (v - min) / span) * (H - 2 * PAD),
+  ]);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`).join("");
+  const id = `spark-${++sparkId}`;
+  return svg("svg", { class: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" },
+    svg("defs", {}, svg("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 },
+      svg("stop", { offset: "0%", "stop-color": color, "stop-opacity": 0.35 }),
+      svg("stop", { offset: "100%", "stop-color": color, "stop-opacity": 0 }))),
+    svg("path", { d: `${line}L${W},${H}L0,${H}Z`, fill: `url(#${id})` }),
+    svg("path", { d: line, fill: "none", stroke: color, "stroke-width": 2, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }),
+  );
 }
 
 function renderTiles(key, series) {
@@ -42,17 +77,21 @@ function renderTiles(key, series) {
     box.append(el("article", { class: "tile" },
       el("div", { class: "tile-label" }, el("span", { class: `dot ${kind}`, "aria-hidden": "true" }), meta.label),
       el("div", { class: "tile-value" }, nf.format(d.value)),
-      el("dl", { class: "changes" },
-        el("div", {}, el("dt", {}, "zum Vormonat*"), changeCell(d.change_prev_month, meta.risingIsBad)),
-        el("div", {}, el("dt", {}, "zum Vorjahresmonat*"), changeCell(d.change_prev_year, meta.risingIsBad)),
-      ),
+      el("div", { class: "pills" },
+        pill("Vormonat*", d.change_prev_month, meta.risingIsBad),
+        pill("Vorjahr*", d.change_prev_year, meta.risingIsBad)),
+      sparkline(series.months.map((m) => m[kind]), cssVar(meta.colorVar)),
     ));
   }
   const u = series.latest.unemployed.value, v = series.latest.vacancies.value;
-  document.getElementById(`ratio-${key}`).textContent = v
-    ? `${monthLong(series.data_as_of)}: rund ${rf.format(u / v)} Arbeitslose je gemeldeter offener Stelle*`
-    : "";
+  const ratio = document.getElementById(`ratio-${key}`);
+  ratio.replaceChildren();
+  if (v) {
+    ratio.append(`${monthLong(series.data_as_of)}: `, el("strong", {}, `${rf.format(u / v)} Arbeitslose`), " je gemeldeter offener Stelle*");
+  }
 }
+
+// ---------------------------------------------------------------- Tabellen
 
 function renderTable(key, series) {
   const rows = [...series.months].reverse().map((m) =>
@@ -62,24 +101,48 @@ function renderTable(key, series) {
     el("tbody", {}, ...rows)));
 }
 
+// ---------------------------------------------------------------- Diagramme
+
 const charts = {};
+const isNarrow = () => window.innerWidth < 520;
+
+function areaGradient(color) {
+  return (context) => {
+    const { ctx, chartArea } = context.chart;
+    if (!chartArea) return "transparent";
+    const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    g.addColorStop(0, `${color}24`);
+    g.addColorStop(1, `${color}00`);
+    return g;
+  };
+}
 
 function renderChart(key, series) {
   if (typeof Chart === "undefined") return; // CDN nicht erreichbar: Tabellen reichen
-  const css = getComputedStyle(document.documentElement);
-  const color = (name) => css.getPropertyValue(name).trim();
-  const cU = color("--c-unemployed"), cV = color("--c-vacancies");
-  const narrow = window.innerWidth < 520; // Handy: keine Achsentitel, kurze Zahlen
+  const cU = cssVar("--c-unemployed"), cV = cssVar("--c-vacancies");
+  const muted = cssVar("--muted"), grid = cssVar("--grid");
+  const narrow = isNarrow();
+  const font = { family: cssVar("--font"), size: 11 };
+
   const axis = (title, c, position) => ({
     position,
-    title: { display: !narrow, text: title, color: c },
-    ticks: { color: c, callback: (v) => (narrow ? cf : nf).format(v) },
-    grid: { color: position === "left" ? color("--grid") : "transparent" },
-    border: { color: color("--border") },
+    title: { display: !narrow, text: title, color: c, font },
+    ticks: { color: c, font, padding: 6, maxTicksLimit: 6, callback: (v) => (narrow ? cf : nf).format(v) },
+    grid: { color: position === "left" ? grid : "transparent", drawTicks: false },
+    border: { display: false },
   });
   const line = (label, data, c, yAxisID) => ({
-    label, data, yAxisID, borderColor: c, backgroundColor: c,
-    borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 5, tension: 0.25,
+    label, data, yAxisID,
+    borderColor: c,
+    backgroundColor: areaGradient(c),
+    pointBackgroundColor: c,
+    pointBorderColor: cssVar("--bg"),
+    pointBorderWidth: 2,
+    fill: "origin",
+    borderWidth: 2.5,
+    pointRadius: series.months.length > 24 ? 0 : 3,
+    pointHoverRadius: 6,
+    cubicInterpolationMode: "monotone", // glatt, aber ohne erfundene Spitzen zwischen den Monaten
   });
 
   charts[key]?.destroy();
@@ -95,14 +158,26 @@ function renderChart(key, series) {
     options: {
       maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
+      layout: { padding: { top: 4 } },
       scales: {
-        x: { ticks: { color: color("--muted"), maxRotation: 0, autoSkipPadding: 8 }, grid: { display: false }, border: { color: color("--border") } },
+        x: { ticks: { color: muted, font, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { display: false } },
         yU: axis("Arbeitslose", cU, "left"),
         yV: axis("Offene Stellen", cV, "right"),
       },
       plugins: {
-        legend: { labels: { color: color("--text"), usePointStyle: true, boxHeight: 8 } },
+        legend: { display: false }, // eigene Legende im HTML
         tooltip: {
+          backgroundColor: "rgba(16, 19, 27, 0.95)",
+          borderColor: "rgba(255, 255, 255, 0.12)",
+          borderWidth: 1,
+          titleColor: cssVar("--text"),
+          bodyColor: cssVar("--text"),
+          padding: 12,
+          cornerRadius: 10,
+          boxPadding: 4,
+          usePointStyle: true,
+          titleFont: { ...font, size: 12, weight: "600" },
+          bodyFont: { ...font, size: 12 },
           callbacks: {
             title: (items) => monthLong(series.months[items[0].dataIndex].month),
             label: (item) => ` ${item.dataset.label}: ${nf.format(item.parsed.y)}`,
@@ -113,13 +188,16 @@ function renderChart(key, series) {
   });
 }
 
+// ---------------------------------------------------------------- Ablauf
+
 function renderAll(data) {
   const s = data.series;
   const gen = new Date(data.generated_at).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
   const stand = s.software.data_as_of === s.total.data_as_of
-    ? `Datenstand: ${monthLong(data.data_as_of)}`
-    : `Datenstand: Softwareentwicklung ${monthLong(s.software.data_as_of)}, insgesamt ${monthLong(s.total.data_as_of)}`;
+    ? `Datenstand ${monthLong(data.data_as_of)}`
+    : `Datenstand: Software ${monthLong(s.software.data_as_of)}, insgesamt ${monthLong(s.total.data_as_of)}`;
   document.getElementById("stand").textContent = `${stand} · abgerufen am ${gen}`;
+  document.getElementById("range").textContent = `seit ${monthLong(s.software.months[0].month)}`;
   for (const key of ["software", "total"]) {
     renderTiles(key, s[key]);
     renderTable(key, s[key]);
@@ -134,8 +212,11 @@ async function main() {
     const data = await res.json();
     if (data.schema_version !== 1) throw new Error(`unbekannte schema_version ${data.schema_version}`);
     renderAll(data);
-    // Diagrammfarben neu setzen, wenn das System zwischen hell und dunkel wechselt
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    // Achsenbeschriftung umschalten, wenn die Breite die Handy-Grenze überschreitet
+    let narrow = isNarrow();
+    window.addEventListener("resize", () => {
+      if (isNarrow() === narrow) return;
+      narrow = isNarrow();
       for (const key of ["software", "total"]) renderChart(key, data.series[key]);
     });
   } catch (err) {
