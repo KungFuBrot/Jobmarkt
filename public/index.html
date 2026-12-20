@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbeitsmarkt Softwareentwicklung – Deutschland</title>
+  <meta name="description" content="Arbeitslose und gemeldete offene Stellen in der Softwareentwicklung (KldB 434) und insgesamt in Deutschland, letzte 12 Monate. Daten: Statistik der Bundesagentur für Arbeit.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 24l7-8 6 5 11-13' fill='none' stroke='%232f7de1' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+          integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+          crossorigin="anonymous" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Arbeitsmarkt Softwareentwicklung</h1>
+    <p class="lead">Arbeitslose und gemeldete offene Stellen in Deutschland, letzte 12 Monate</p>
+    <p class="stand" id="stand">Daten werden geladen …</p>
+  </header>
+
+  <main>
+    <p class="error" id="error" hidden></p>
+
+    <section class="group" aria-labelledby="h-software">
+      <h2 id="h-software">Softwareentwicklung und Programmierung <span class="tag">KldB 434</span></h2>
+      <div class="tiles" id="tiles-software"></div>
+      <p class="ratio" id="ratio-software"></p>
+    </section>
+
+    <section class="group" aria-labelledby="h-total">
+      <h2 id="h-total">Deutschland insgesamt</h2>
+      <div class="tiles" id="tiles-total"></div>
+      <p class="ratio" id="ratio-total"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-chart-software">
+      <h2 id="h-chart-software">Verlauf Softwareentwicklung</h2>
+      <div class="chart-box"><canvas id="chart-software" role="img" aria-label="Liniendiagramm: Arbeitslose und offene Stellen in der Softwareentwicklung, letzte 12 Monate"></canvas></div>
+      <details><summary>Werte als Tabelle</summary><div id="table-software"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="h-chart-total">
+      <h2 id="h-chart-total">Verlauf Deutschland insgesamt</h2>
+      <div class="chart-box"><canvas id="chart-total" role="img" aria-label="Liniendiagramm: Arbeitslose und offene Stellen in Deutschland insgesamt, letzte 12 Monate"></canvas></div>
+      <details><summary>Werte als Tabelle</summary><div id="table-total"></div></details>
+    </section>
+
+    <section class="notes" aria-labelledby="h-notes">
+      <h2 id="h-notes">Hinweise</h2>
+      <ul>
+        <li><strong>Arbeitslose</strong> und <strong>gemeldete Arbeitsstellen</strong> sind Bestandswerte zum Stichtag Mitte des Monats, nicht saisonbereinigt.</li>
+        <li>In den Diagrammen haben Arbeitslose (links) und Stellen (rechts) je eine eigene Achse. Die Achsen beginnen nicht bei null, damit die Entwicklung sichtbar wird; kleine Schwankungen wirken dadurch größer.</li>
+        <li>Bei der Softwareentwicklung zählen Arbeitslose nach ihrem <strong>Zielberuf</strong> (KldB 2010, Berufsgruppe 434), Stellen nach dem Beruf der Stelle.</li>
+        <li>Gemeldete Stellen sind nur die Stellen, die Arbeitgeber der Bundesagentur für Arbeit melden. Gerade in IT-Berufen ist das nur ein Teil aller offenen Stellen.</li>
+        <li>Veränderungen zum Vormonat und Vorjahr sowie die Zahl der Arbeitslosen je Stelle sind <strong>eigene Berechnungen</strong> auf Basis der BA-Daten und mit <span class="mark">*</span> gekennzeichnet.</li>
+        <li>Die Seite aktualisiert sich automatisch, sobald die BA neue Monatszahlen veröffentlicht (meist um den Monatswechsel).</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Quelle: <a href="https://statistik.arbeitsagentur.de" rel="noopener">Statistik der Bundesagentur für Arbeit</a>.
+      Gesamtwerte: Eckwerte-Zeitreihen (API); Softwareentwicklung: „Arbeitsmarkt nach Berufen (KldB 2010)“, Monatszahlen.
+      <span class="mark">*</span> Eigene Berechnungen.</p>
+    <p>Rohdaten für eigene Auswertungen: <a href="data.json">data.json</a> · <a href="https://github.com/KungFuBrot/jobmarkt" rel="noopener">Quellcode</a></p>
+  </footer>
+
+  <noscript><p class="error">Für Kacheln und Diagramme wird JavaScript benötigt. Die Rohdaten stehen in <a href="data.json">data.json</a>.</p></noscript>
+</body>
+</html>

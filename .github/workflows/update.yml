@@ -1,0 +1,82 @@
+name: Daten aktualisieren und veröffentlichen
+
+on:
+  schedule:
+    # Die BA veröffentlicht um den Monatswechsel: am 1.–10. täglich prüfen ...
+    - cron: "17 5 1-10 * *"
+    # ... sonst einmal pro Woche (montags). Zwei Einträge, weil GitHub
+    # Tag-im-Monat und Wochentag in einem Ausdruck mit ODER verknüpft.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write   # Daten-Commit
+  pages: write      # Deployment
+  id-token: write   # Deployment
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Bricht bei geändertem Tabellenformat mit Exit-Code 2 ab; dann wird
+      # nichts committet und GitHub meldet den fehlgeschlagenen Lauf per Mail.
+      - run: python scripts/update.py
+
+      - name: Commit, falls sich die Daten geändert haben
+        id: commit
+        run: |
+          if git diff --quiet -- data public/data.json; then
+            echo "Keine neuen Daten."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data public/data.json
+          git commit -m "Daten aktualisiert: Stand $(jq -r .data_as_of public/data.json)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: update
+    # Bei geplanten Läufen nur deployen, wenn es neue Daten gibt
+    if: needs.update.outputs.changed == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}  # Branch-Spitze, also inklusive Daten-Commit
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-20T11:41:17Z",
+  "data_as_of": "2026-11",
+  "source": {
+    "name": "Statistik der Bundesagentur für Arbeit",
+    "url": "https://statistik.arbeitsagentur.de",
+    "note": "Bestandswerte: Arbeitslose und gemeldete Arbeitsstellen. Veränderungen (change_*) sind eigene Berechnungen."
+  },
+  "series": {
+    "software": {
+      "label": "Softwareentwicklung und Programmierung",
+      "kldb2010": "434",
+      "data_as_of": "2026-11",
+      "months": [
+        {
+          "month": "2025-11",
+          "unemployed": 18842,
+          "vacancies": 1856
+        },
+        {
+          "month": "2025-12",
+          "unemployed": 18847,
+          "vacancies": 1849
+        },
+        {
+          "month": "2026-01",
+          "unemployed": 19897,
+          "vacancies": 1803
+        },
+        {
+          "month": "2026-02",
+          "unemployed": 20391,
+          "vacancies": 1899
+        },
+        {
+          "month": "2026-03",
+          "unemployed": 20261,
+          "vacancies": 1949
+        },
+        {
+          "month": "2026-04",
+          "unemployed": 20423,
+          "vacancies": 2029
+        },
+        {
+          "month": "2026-05",
+          "unemployed": 20175,
+          "vacancies": 2072
+        },
+        {
+          "month": "2026-06",
+          "unemployed": 20335,
+          "vacancies": 2037
+        },
+        {
+          "month": "2026-07",
+          "unemployed": 21789,
+          "vacancies": 2069
+        },
+        {
+          "month": "2026-08",
+          "unemployed": 22131,
+          "vacancies": 2002
+        },
+        {
+          "month": "2026-09",
+          "unemployed": 21518,
+          "vacancies": 2085
+        },
+        {
+          "month": "2026-10",
+          "unemployed": 21144,
+          "vacancies": 1790
+        },
+        {
+          "month": "2026-11",
+          "unemployed": 20723,
+          "vacancies": 1769
+        }
+      ],
+      "latest": {
+        "month": "2026-11",
+        "unemployed": {
+          "value": 20723,
+          "change_prev_month": {
+            "abs": -421,
+            "pct": -2.0
+          },
+          "change_prev_year": {
+            "abs": 1881,
+            "pct": 10.0
+          }
+        },
+        "vacancies": {
+          "value": 1769,
+          "change_prev_month": {
+            "abs": -21,
+            "pct": -1.2
+          },
+          "change_prev_year": {
+            "abs": -87,
+            "pct": -4.7
+          }
+        }
+      }
+    },
+    "total": {
+      "label": "Deutschland insgesamt",
+      "data_as_of": "2026-11",
+      "months": [
+        {
+          "month": "2025-11",
+          "unemployed": 2885090,
+          "vacancies": 623930
+        },
+        {
+          "month": "2025-12",
+          "unemployed": 2907990,
+          "vacancies": 619350
+        },
+        {
+          "month": "2026-01",
+          "unemployed": 3084610,
+          "vacancies": 598110
+        },
+        {
+          "month": "2026-02",
+          "unemployed": 3069940,
+          "vacancies": 637560
+        },
+        {
+          "month": "2026-03",
+          "unemployed": 3021230,
+          "vacancies": 637640
+        },
+        {
+          "month": "2026-04",
+          "unemployed": 3008160,
+          "vacancies": 641210
+        },
+        {
+          "month": "2026-05",
+          "unemployed": 2950460,
+          "vacancies": 642810
+        },
+        {
+          "month": "2026-06",
+          "unemployed": 2935850,
+          "vacancies": 648240
+        },
+        {
+          "month": "2026-07",
+          "unemployed": 3007200,
+          "vacancies": 653330
+        },
+        {
+          "month": "2026-08",
+          "unemployed": 3061400,
+          "vacancies": 656480
+        },
+        {
+          "month": "2026-09",
+          "unemployed": 2994420,
+          "vacancies": 659690
+        },
+        {
+          "month": "2026-10",
+          "unemployed": 2954600,
+          "vacancies": 653990
+        },
+        {
+          "month": "2026-11",
+          "unemployed": 2936030,
+          "vacancies": 646490
+        }
+      ],
+      "latest": {
+        "month": "2026-11",
+        "unemployed": {
+          "value": 2936030,
+          "change_prev_month": {
+            "abs": -18570,
+            "pct": -0.6
+          },
+          "change_prev_year": {
+            "abs": 50940,
+            "pct": 1.8
+          }
+        },
+        "vacancies": {
+          "value": 646490,
+          "change_prev_month": {
+            "abs": -7500,
+            "pct": -1.1
+          },
+          "change_prev_year": {
+            "abs": 22560,
+            "pct": 3.6
+          }
+        }
+      }
+    }
+  }
+}
