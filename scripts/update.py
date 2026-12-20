@@ -52,7 +52,7 @@ BERUFE_SHEET = "1.1"  # Deutschland, alle Anforderungsniveaus
 KLDB_CODE = "434"
 KLDB_NAME = "Softwareentwicklung und Programmierung"
 
-SERIES_START = "2025-11"   # erster Monat der Reihe; die Reihe wächst ab hier jeden Monat
+SERIES_START = "2024-11"   # erster Monat der Reihe; die Reihe wächst ab hier jeden Monat
 MAX_LAG_MONTHS = 2         # älter als das ist die neueste Berufe-Datei -> Fehler
 CROSSCHECK_TOLERANCE = 0.005  # Excel "Insgesamt" vs. API, relativ (API rundet auf 10)
 
