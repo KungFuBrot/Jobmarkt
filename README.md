@@ -1,22 +1,22 @@
-# Jobmarkt: Softwareentwicklung in Deutschland 📈
+# Jobmarkt: software development in Germany 📈
 
-**Wie steht es um den Arbeitsmarkt für Softwareentwickler?** Die Seite zeigt Monat für Monat, wie viele Menschen in Deutschland als Softwareentwickler arbeitslos gemeldet sind und wie viele offene Stellen es dafür gibt, im Vergleich zum Gesamtmarkt und zu den USA.
+**How is the job market for software developers?** The site shows month by month how many people in Germany are registered as unemployed software developers and how many vacancies there are, compared with the overall market and the USA. The site itself is in German.
 
 ### ➜ [kungfubrot.github.io/jobmarkt](https://kungfubrot.github.io/jobmarkt/)
 
-[![Screenshot der Seite: Kacheln mit aktuellen Zahlen und zwei Verlaufsdiagrammen](docs/screenshot.png)](https://kungfubrot.github.io/jobmarkt/)
+[![Screenshot of the site: tiles with current figures and two trend charts](docs/screenshot.png)](https://kungfubrot.github.io/jobmarkt/)
 
-## Was die Seite zeigt
+## What the site shows
 
-- **Softwareentwicklung** (Berufsgruppe 434) und **Deutschland insgesamt**: Arbeitslose und gemeldete Stellen, mit Veränderung zum Vormonat und Vorjahr
-- **Arbeitslose je offener Stelle** als einfache Kennzahl
-- **Verlaufsdiagramme** seit November 2023, alle Werte auch als Tabelle
-- **Vergleich mit den USA:** Stellenanzeigen für Softwareentwicklung (Indeed-Index) und der US-Arbeitsmarkt insgesamt (BLS)
-- Aktualisiert sich automatisch, sobald die Bundesagentur neue Zahlen veröffentlicht. Ohne Cookies, Tracking und Anmeldung.
+- **Software development** (occupational group 434) and **Germany as a whole**: unemployed and registered vacancies, with change from the previous month and year
+- **Unemployed per vacancy** as a simple indicator
+- **Trend charts** since November 2023, all values also as a table
+- **Comparison with the USA:** job postings for software development (Indeed index) and the US labour market as a whole (BLS)
+- Updates automatically as soon as the Federal Employment Agency publishes new figures. No cookies, tracking or sign-up.
 
-Die Rohdaten gibt es auch als JSON: [data.json](https://kungfubrot.github.io/jobmarkt/data.json) ([Aufbau](docs/technik.md#schema-von-publicdatajson)).
+The raw data is also available as JSON: [data.json](https://kungfubrot.github.io/jobmarkt/data.json) ([structure](docs/technik.md#schema-von-publicdatajson)).
 
-## Lokal ausprobieren
+## Try it locally
 
 ```sh
 pip install -r requirements.txt
@@ -24,12 +24,12 @@ python scripts/update.py
 python -m http.server 8000 --directory public
 ```
 
-Wie die Daten geholt und geprüft werden und was zu tun ist, wenn eine Quelle ihr Format ändert, steht in [docs/technik.md](docs/technik.md).
+How the data is fetched and checked, and what to do if a source changes its format, is described in [docs/technik.md](docs/technik.md) (German).
 
-## Quellen und Lizenz
+## Sources and licence
 
-- [Statistik der Bundesagentur für Arbeit](https://statistik.arbeitsagentur.de), es gelten deren [Nutzungsbedingungen](https://statistik.arbeitsagentur.de/DE/Home/Service/Impressum/impressum_node.html). Bei Weiterverwendung „Quelle: Statistik der Bundesagentur für Arbeit“ angeben.
-- [U.S. Bureau of Labor Statistics](https://www.bls.gov) (gemeinfrei)
-- [Indeed Hiring Lab](https://github.com/hiring-lab/job_postings_tracker) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)
+- [Statistics of the Federal Employment Agency](https://statistik.arbeitsagentur.de), their [terms of use](https://statistik.arbeitsagentur.de/DE/Home/Service/Impressum/impressum_node.html) apply. When reusing, credit "Quelle: Statistik der Bundesagentur für Arbeit".
+- [U.S. Bureau of Labor Statistics](https://www.bls.gov) (public domain)
+- [Indeed Hiring Lab](https://github.com/hiring-lab/job_postings_tracker) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-Veränderungsraten, Monatsmittel und Arbeitslose je Stelle sind eigene Berechnungen.
+Rates of change, monthly averages and unemployed per vacancy are my own calculations.
