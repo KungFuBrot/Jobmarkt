@@ -346,6 +346,14 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 .notes li::marker { color: var(--faint); }
 .notes strong { color: var(--text); }
 
+.links { margin-top: 14px; font-size: 0.9rem; }
+.links h2 { margin-bottom: 12px; }
+.links ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.links li { display: grid; gap: 2px; }
+.links li a { font-weight: 600; width: fit-content; }
+.links li span { color: var(--muted); }
+.links-note { margin: 14px 0 0; color: var(--faint); font-size: 0.8rem; }
+
 .error {
   margin-top: 24px;
   padding: 14px 18px;
