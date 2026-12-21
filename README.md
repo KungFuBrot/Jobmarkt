@@ -11,7 +11,7 @@
 - **Zwei Bereiche:** Softwareentwicklung und Programmierung (KldB 2010, Berufsgruppe 434) und Deutschland insgesamt, jeweils mit Arbeitslosen und gemeldeten offenen Stellen.
 - **Kacheln mit dem aktuellen Monat:** die Zahl, die Veränderung zum Vormonat und zum Vorjahresmonat (rot, wenn es für Arbeitsuchende schlechter wird, grün, wenn besser) und eine kleine Verlaufskurve.
 - **Arbeitslose je offener Stelle:** eine einfache Kennzahl, wie viele Arbeitslose rechnerisch auf eine gemeldete Stelle kommen.
-- **Zwei Verlaufsdiagramme** mit Arbeitslosen (linke Achse) und Stellen (rechte Achse). Darunter lassen sich alle Werte als Tabelle aufklappen.
+- **Zwei Verlaufsdiagramme** mit Arbeitslosen und Stellen auf einer gemeinsamen Achse ab null. Per Umschalter bekommt jede Reihe eine eigene Achse (Arbeitslose links, Stellen rechts). Ein Klick vergrößert ein Diagramm auf Fenstergröße bzw. Vollbild. Darunter lassen sich alle Werte als Tabelle aufklappen.
 - **Vergleich mit den USA:** Stellenanzeigen für Softwareentwicklung in Deutschland und den USA als Indeed-Index (1. Februar 2020 = 100), dazu Arbeitslose und offene Stellen in den USA insgesamt (BLS), jeweils mit Kacheln und Diagramm.
 - **Wachsende Reihe:** Die Daten beginnen im November 2023 und werden mit jeder neuen Veröffentlichung der BA um einen Monat länger.
 - **Datenstand:** Oben steht, welcher Berichtsmonat gezeigt wird und wann die Daten abgerufen wurden. Neue Zahlen holt eine GitHub Action automatisch, meist in den ersten Tagen des Folgemonats.

@@ -143,6 +143,10 @@ const INDEED_COLUMNS = [["de_software", "Software DE", fmtIndex], ["us_software"
 // ---------------------------------------------------------------- Diagramme
 
 const charts = {};
+const chartSeries = {}; // zuletzt gezeichnete Daten je Diagramm, zum Neuzeichnen beim Umschalten
+const DUAL_AXIS_KEYS = ["software", "total", "us"];
+// Achsen je Diagramm: 1 = gemeinsame Achse ab null (Standard), 2 = eigene Achse je Reihe
+const axisMode = Object.fromEntries(DUAL_AXIS_KEYS.map((k) => [k, 1]));
 const isNarrow = () => window.innerWidth < 520;
 
 function areaGradient(color) {
@@ -182,14 +186,22 @@ function renderChart(key, series) {
   const muted = cssVar("--muted"), grid = cssVar("--grid");
   const narrow = isNarrow();
   const font = { family: cssVar("--font"), size: 11 };
+  const dual = axisMode[key] === 2;
+  chartSeries[key] = series;
 
-  const axis = (title, c, position) => ({
+  const axis = (title, c, position, extra = {}) => ({
     position,
     title: { display: !narrow, text: title, color: c, font },
     ticks: { color: c, font, padding: 6, maxTicksLimit: 6, callback: (v) => (narrow ? cf : nf).format(v) },
     grid: { color: position === "left" ? grid : "transparent", drawTicks: false },
     border: { display: false },
+    ...extra,
   });
+  // Eine Achse beginnt bei null, damit die Größenverhältnisse ehrlich bleiben.
+  // Zwei Achsen skalieren je Reihe für sich, so wird auch die kleinere Reihe als Verlauf sichtbar.
+  const yScales = dual
+    ? { yU: axis("Arbeitslose", cU, "left"), yV: axis("Offene Stellen", cV, "right") }
+    : { y: axis("Anzahl", muted, "left", { beginAtZero: true }) };
   const line = (label, data, c, yAxisID) => ({
     label, data, yAxisID,
     borderColor: c,
@@ -210,8 +222,8 @@ function renderChart(key, series) {
     data: {
       labels: series.months.map((m) => monthShort(m.month)),
       datasets: [
-        line("Arbeitslose", series.months.map((m) => m.unemployed), cU, "yU"),
-        line("Offene Stellen", series.months.map((m) => m.vacancies), cV, "yV"),
+        line("Arbeitslose", series.months.map((m) => m.unemployed), cU, dual ? "yU" : "y"),
+        line("Offene Stellen", series.months.map((m) => m.vacancies), cV, dual ? "yV" : "y"),
       ],
     },
     options: {
@@ -220,8 +232,7 @@ function renderChart(key, series) {
       layout: { padding: { top: 4 } },
       scales: {
         x: { ticks: { color: muted, font, maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false }, border: { display: false } },
-        yU: axis("Arbeitslose", cU, "left"),
-        yV: axis("Offene Stellen", cV, "right"),
+        ...yScales,
       },
       plugins: {
         legend: { display: false }, // eigene Legende im HTML
@@ -282,6 +293,90 @@ function renderIndeedChart(ind) {
   });
 }
 
+// ---------------------------------------------------------------- Bedienung der Diagramme
+
+const ICONS = {
+  expand: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  close: "M6 6l12 12M18 6L6 18",
+};
+const icon = (name) => svg("svg", { viewBox: "0 0 24 24", width: 16, height: 16, "aria-hidden": "true" },
+  svg("path", { d: ICONS[name], fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+// Vergrößern: Die Karte füllt das Fenster; wo der Browser es kann, zusätzlich echtes Vollbild.
+let zoomed = null;
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+function setZoomButton(card, open) {
+  const btn = card.querySelector(".zoom-btn");
+  btn.replaceChildren(icon(open ? "close" : "expand"), el("span", {}, open ? "Schließen" : "Vergrößern"));
+  btn.setAttribute("aria-label", open ? "Vergrößerung schließen" : "Diagramm vergrößern");
+}
+
+function openZoom(card) {
+  if (zoomed) return;
+  zoomed = card;
+  card.classList.add("is-zoomed");
+  document.body.classList.add("has-zoom");
+  setZoomButton(card, true);
+  const request = card.requestFullscreen || card.webkitRequestFullscreen;
+  if (request) {
+    try { request.call(card)?.catch?.(() => {}); } catch { /* bleibt beim Vergrößern im Fenster */ }
+  }
+  card.querySelector(".zoom-btn").focus({ preventScroll: true });
+}
+
+function closeZoom() {
+  if (!zoomed) return;
+  const card = zoomed;
+  zoomed = null;
+  card.classList.remove("is-zoomed");
+  document.body.classList.remove("has-zoom");
+  setZoomButton(card, false);
+  if (fullscreenElement()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    try { exit.call(document)?.catch?.(() => {}); } catch { /* schon beendet */ }
+  }
+  card.querySelector(".zoom-btn").focus({ preventScroll: true });
+}
+
+function setupChartTools() {
+  if (typeof Chart === "undefined") return;
+  for (const key of ["software", "total", "indeed", "us"]) {
+    const canvas = document.getElementById(`chart-${key}`);
+    const card = canvas.closest(".chart-card");
+    const tools = el("div", { class: "chart-tools" });
+
+    if (DUAL_AXIS_KEYS.includes(key)) {
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Achsen der Werte" });
+      for (const [n, text] of [[1, "1 Achse"], [2, "2 Achsen"]]) {
+        const b = el("button", { type: "button", "aria-pressed": String(axisMode[key] === n) }, text);
+        b.addEventListener("click", () => {
+          if (axisMode[key] === n) return;
+          axisMode[key] = n;
+          for (const other of seg.children) other.setAttribute("aria-pressed", String(other === b));
+          renderChart(key, chartSeries[key]);
+        });
+        seg.append(b);
+      }
+      tools.append(seg);
+    }
+
+    const zoomBtn = el("button", { type: "button", class: "zoom-btn" });
+    zoomBtn.addEventListener("click", () => (zoomed === card ? closeZoom() : openZoom(card)));
+    tools.append(zoomBtn);
+    card.querySelector(".card-head").after(tools);
+    setZoomButton(card, false);
+
+    canvas.title = "Zum Vergrößern klicken";
+    canvas.addEventListener("click", () => { if (!zoomed) openZoom(card); });
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && zoomed && !fullscreenElement()) closeZoom(); });
+  // Vollbild per Esc oder Zurück-Geste beendet: auch die Vergrößerung schließen
+  for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) {
+    document.addEventListener(ev, () => { if (!fullscreenElement()) closeZoom(); });
+  }
+}
+
 // ---------------------------------------------------------------- Ablauf
 
 function renderAll(data) {
@@ -333,6 +428,7 @@ async function main() {
     const data = await res.json();
     if (data.schema_version !== 1) throw new Error(`unbekannte schema_version ${data.schema_version}`);
     renderAll(data);
+    setupChartTools();
     // Achsenbeschriftung umschalten, wenn die Breite die Handy-Grenze überschreitet
     let narrow = isNarrow();
     window.addEventListener("resize", () => {
