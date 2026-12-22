@@ -2,9 +2,9 @@
 
 **How is the job market for software developers?** The site shows month by month how many people in Germany are registered as unemployed software developers and how many vacancies there are, compared with the overall market and the USA. The site itself is in German.
 
-### ➜ [kungfubrot.github.io/jobmarkt](https://kungfubrot.github.io/jobmarkt/)
+### ➜ [kungfubrot.github.io/Jobmarkt](https://kungfubrot.github.io/Jobmarkt/)
 
-[![Screenshot of the site: tiles with current figures and two trend charts](docs/screenshot.png)](https://kungfubrot.github.io/jobmarkt/)
+[![Screenshot of the site: tiles with current figures and two trend charts](docs/screenshot.png)](https://kungfubrot.github.io/Jobmarkt/)
 
 ## What the site shows
 
@@ -14,7 +14,7 @@
 - **Comparison with the USA:** job postings for software development (Indeed index) and the US labour market as a whole (BLS)
 - Updates automatically as soon as the Federal Employment Agency publishes new figures. No cookies, tracking or sign-up.
 
-The raw data is also available as JSON: [data.json](https://kungfubrot.github.io/jobmarkt/data.json) ([structure](docs/technik.md#schema-von-publicdatajson)).
+The raw data is also available as JSON: [data.json](https://kungfubrot.github.io/Jobmarkt/data.json) ([structure](docs/technik.md#schema-von-publicdatajson)).
 
 ## Try it locally
 
